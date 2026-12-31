@@ -1,38 +1,38 @@
--- Seed curated DBW (variable, section, year, period) sync targets ordered by analytical priority.
--- Priorities 1-3 load 2025-2026 flagship AI/labor/wages first; priorities 4-8 gradually backfill 2022-2026.
+-- Seed curated DBW (variable, section, year, period) sync targets dynamically through the current year.
+-- Priorities 1-3 load recent flagship AI/labor/wages first; priorities 4-8 gradually backfill earlier years.
 MERGE INTO lakehouse.canary.dbw_sync_targets t
 USING (
     -- Priority 1: Enterprises using AI by NACE 2.1 section (annual, id_okres=282)
     SELECT 1658 AS id_zmienna, 1942 AS id_przekroj, y AS id_rok, 282 AS id_okres, 1 AS priority
-    FROM UNNEST(ARRAY[2025, 2026]) AS t(y)
+    FROM UNNEST(sequence(2025, year(current_date))) AS t(y)
 
     UNION ALL
 
     -- Priority 2: Quarterly job vacancies by NACE 2.1 section (id_okres 270..273 = Q1..Q4)
     SELECT 426, 2197, y, p, 2
-    FROM UNNEST(ARRAY[2025, 2026]) AS ty(y)
+    FROM UNNEST(sequence(2025, year(current_date))) AS ty(y)
     CROSS JOIN UNNEST(ARRAY[270, 271, 272, 273]) AS tp(p)
 
     UNION ALL
 
     -- Priority 3 / 6: Monthly enterprise-sector gross wages by section (id_okres 247..258 = M01..M12)
-    SELECT 376, 12, y, p, CASE WHEN y >= 2025 THEN 3 ELSE 6 END
-    FROM UNNEST(ARRAY[2022, 2023, 2024, 2025, 2026]) AS ty(y)
+    SELECT 376, 12, y, p, CASE WHEN y >= year(current_date) - 1 THEN 3 ELSE 6 END
+    FROM UNNEST(sequence(2022, year(current_date))) AS ty(y)
     CROSS JOIN UNNEST(sequence(247, 258)) AS tp(p)
 
     UNION ALL
 
     -- Priority 4 / 7: Monthly enterprise-sector paid employment by section
-    SELECT 375, 12, y, p, CASE WHEN y >= 2025 THEN 4 ELSE 7 END
-    FROM UNNEST(ARRAY[2022, 2023, 2024, 2025, 2026]) AS ty(y)
+    SELECT 375, 12, y, p, CASE WHEN y >= year(current_date) - 1 THEN 4 ELSE 7 END
+    FROM UNNEST(sequence(2022, year(current_date))) AS ty(y)
     CROSS JOIN UNNEST(sequence(247, 258)) AS tp(p)
 
     UNION ALL
 
     -- Priority 5 / 8: Industrial production (814/807), Registered unemployment (875/143), Job offers (508/143)
-    SELECT v.id_zmienna, v.id_przekroj, y, p, CASE WHEN y >= 2025 THEN 5 ELSE 8 END
+    SELECT v.id_zmienna, v.id_przekroj, y, p, CASE WHEN y >= year(current_date) - 1 THEN 5 ELSE 8 END
     FROM (VALUES (814, 807), (875, 143), (508, 143)) AS v(id_zmienna, id_przekroj)
-    CROSS JOIN UNNEST(ARRAY[2022, 2023, 2024, 2025, 2026]) AS ty(y)
+    CROSS JOIN UNNEST(sequence(2022, year(current_date))) AS ty(y)
     CROSS JOIN UNNEST(sequence(247, 258)) AS tp(p)
 ) s
 ON t.id_zmienna = s.id_zmienna

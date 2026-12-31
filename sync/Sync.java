@@ -31,6 +31,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.Properties;
 import java.util.Set;
 import java.util.logging.Level;
@@ -135,8 +136,9 @@ public final class Sync
         static final String MAX_RETRIES = "max_retries";
         static final String RETRY_DELAY = "retry_delay";
         static final String MAX_ITERATIONS = "max_iterations";
+        static final String MAX_BATCHES = "max_batches";
 
-        private static final Set<String> SETTINGS = Set.of(TRINO_URL, TRINO_USER, TRINO_PASSWORD, SESSION_PROPERTIES, STEPS_DIR, STEPS, MAX_RETRIES, RETRY_DELAY, MAX_ITERATIONS);
+        private static final Set<String> SETTINGS = Set.of(TRINO_URL, TRINO_USER, TRINO_PASSWORD, SESSION_PROPERTIES, STEPS_DIR, STEPS, MAX_RETRIES, RETRY_DELAY, MAX_ITERATIONS, MAX_BATCHES);
         private static final Pattern DURATION = Pattern.compile("(\\d+)(ms|s|m|h)");
 
         SyncConfig(Map<String, String> values)
@@ -145,6 +147,7 @@ public final class Sync
             checkArgument(values.containsKey(STEPS_DIR), "%s must be set", STEPS_DIR);
             checkArgument(maxRetries() >= 0, "%s must not be negative", MAX_RETRIES);
             checkArgument(maxIterations() > 0, "%s must be positive", MAX_ITERATIONS);
+            maxBatches().ifPresent(limit -> checkArgument(limit > 0, "%s must be positive", MAX_BATCHES));
         }
 
         public static SyncConfig load(Optional<Path> propertiesFile, Map<String, String> environment)
@@ -229,6 +232,15 @@ public final class Sync
         public int maxIterations()
         {
             return Integer.parseInt(values.getOrDefault(MAX_ITERATIONS, "1000"));
+        }
+
+        public OptionalInt maxBatches()
+        {
+            String value = values.get(MAX_BATCHES);
+            if (value == null || value.isBlank()) {
+                return OptionalInt.empty();
+            }
+            return OptionalInt.of(Integer.parseInt(value.strip()));
         }
 
         public Map<String, String> parameters()
@@ -486,6 +498,7 @@ public final class Sync
         private final int maxRetries;
         private final Duration retryDelay;
         private final int maxIterations;
+        private final OptionalInt maxBatches;
 
         public StepRunner(Connection connection, SyncConfig config)
         {
@@ -493,6 +506,7 @@ public final class Sync
             this.maxRetries = config.maxRetries();
             this.retryDelay = config.retryDelay();
             this.maxIterations = config.maxIterations();
+            this.maxBatches = config.maxBatches();
         }
 
         /**
@@ -511,6 +525,10 @@ public final class Sync
             Loop loop = step.loop().get();
             int unchangedIterations = 0;
             for (int iteration = 1; unchangedIterations < loop.stopAfter(); iteration++) {
+                if (loop.mode() == LoopMode.BATCHES && maxBatches.isPresent() && iteration > maxBatches.getAsInt()) {
+                    log.info("%s: reached batch budget of %d, stopping cleanly".formatted(step.name(), maxBatches.getAsInt()));
+                    break;
+                }
                 if (iteration > maxIterations) {
                     throw new IllegalStateException("Step %s didn't finish after %s iterations".formatted(step.name(), maxIterations));
                 }

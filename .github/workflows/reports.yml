@@ -12,8 +12,9 @@ on:
       - main
 
 concurrency:
-  group: pages-deploy
-  cancel-in-progress: true
+  # Shared with sync.yml so report exports never read S3 mid-sync
+  group: s3-warehouse
+  cancel-in-progress: false
 
 permissions:
   contents: read

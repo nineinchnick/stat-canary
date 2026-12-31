@@ -27,6 +27,7 @@ exec docker exec -i -w /tmp/sync-work \
     -e SYNC_STEPS_DIR="${SYNC_STEPS_DIR:-sync/gus}" \
     ${SYNC_STEPS:+-e "SYNC_STEPS=$SYNC_STEPS"} \
     ${SYNC_MAX_ITERATIONS:+-e "SYNC_MAX_ITERATIONS=$SYNC_MAX_ITERATIONS"} \
+    ${SYNC_MAX_BATCHES:+-e "SYNC_MAX_BATCHES=$SYNC_MAX_BATCHES"} \
     ${SYNC_MAX_RETRIES:+-e "SYNC_MAX_RETRIES=$SYNC_MAX_RETRIES"} \
     ${SYNC_RETRY_DELAY:+-e "SYNC_RETRY_DELAY=$SYNC_RETRY_DELAY"} \
     trino java -cp /tmp/sync-work/trino-jdbc.jar sync/Sync.java "$@"
