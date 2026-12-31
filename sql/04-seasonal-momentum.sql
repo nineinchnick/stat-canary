@@ -1,4 +1,5 @@
--- Pure-SQL centered 12M seasonal adjustment + 3M SAAR vs 12M YoY momentum inflection detector.
+-- Pure-SQL centered 12M seasonal adjustment + 3M moving-average SAAR vs 12M YoY momentum inflection detector.
+-- Respects higher_is_better polarity so falling unemployment is labeled IMPROVING rather than EARLY DOWNTURN.
 WITH
 monthly_series AS (
     SELECT
@@ -12,7 +13,8 @@ monthly_series AS (
         month(period_date) AS cal_month,
         value,
         unit,
-        is_rate_or_pct
+        is_rate_or_pct,
+        higher_is_better
     FROM lakehouse.canary.observations
     WHERE region_level = 'country'
       AND frequency = 'M'
@@ -61,6 +63,7 @@ monthly_series AS (
         m.value,
         m.unit,
         m.is_rate_or_pct,
+        m.higher_is_better,
         CASE
             WHEN m.indicator_code IN ('ind_prod', 'oecd_cli', 'unemp_total', 'unemp_youth') THEN m.value
             ELSE m.value / coalesce(f.seasonal_factor, 1.0)
@@ -84,24 +87,24 @@ monthly_series AS (
 )
 , momentum AS (
     SELECT
-        *,
+        c.*,
         CASE
-            WHEN lag(period_date, 5) OVER (PARTITION BY series_id ORDER BY period_date) = date_add('month', -5, period_date)
-             AND sa_3m_avg IS NOT NULL AND prev_3m_avg IS NOT NULL THEN
+            WHEN lag(c.period_date, 5) OVER (PARTITION BY c.series_id ORDER BY c.period_date) = date_add('month', -5, c.period_date)
+             AND c.sa_3m_avg IS NOT NULL AND c.prev_3m_avg IS NOT NULL THEN
                 CASE
-                    WHEN is_rate_or_pct THEN (sa_3m_avg - prev_3m_avg) * 4e0
-                    ELSE (power(sa_3m_avg / nullif(prev_3m_avg, 0), 4e0) - 1e0) * 100e0
+                    WHEN c.is_rate_or_pct THEN (c.sa_3m_avg - c.prev_3m_avg) * 4e0
+                    ELSE (power(c.sa_3m_avg / nullif(c.prev_3m_avg, 0), 4e0) - 1e0) * 100e0
                 END
         END AS saar_3m,
         CASE
-            WHEN lag(period_date, 12) OVER (PARTITION BY series_id ORDER BY period_date) = date_add('month', -12, period_date) THEN
-                CASE
-                    WHEN is_rate_or_pct THEN sa_value - lag(sa_value, 12) OVER (PARTITION BY series_id ORDER BY period_date)
-                    ELSE (sa_value - lag(sa_value, 12) OVER (PARTITION BY series_id ORDER BY period_date)) * 100e0
-                        / nullif(lag(sa_value, 12) OVER (PARTITION BY series_id ORDER BY period_date), 0)
-                END
+            WHEN p.sa_value IS NULL THEN NULL
+            WHEN c.is_rate_or_pct THEN c.sa_value - p.sa_value
+            ELSE (c.sa_value - p.sa_value) * 100e0 / nullif(p.sa_value, 0)
         END AS yoy_12m
-    FROM sa_avg
+    FROM sa_avg c
+    LEFT JOIN sa p
+      ON p.series_id = c.series_id
+     AND p.period_date = date_add('month', -12, c.period_date)
 )
 SELECT
     series_id,
@@ -118,11 +121,22 @@ SELECT
     round(saar_3m - yoy_12m, 2) AS spread_3m_vs_12m,
     CASE
         WHEN saar_3m IS NULL OR yoy_12m IS NULL THEN 'INSUFFICIENT HISTORY'
-        WHEN saar_3m < 0 AND yoy_12m >= 0 THEN 'EARLY DOWNTURN'
-        WHEN saar_3m > 0 AND yoy_12m <= 0 THEN 'EARLY RECOVERY'
-        WHEN saar_3m - yoy_12m >= 2.0 THEN 'ACCELERATING'
-        WHEN saar_3m - yoy_12m <= -2.0 THEN 'DECELERATING'
-        ELSE 'STEADY'
+        WHEN higher_is_better = false THEN
+            CASE
+                WHEN saar_3m > 0.25 AND yoy_12m <= 0 THEN 'EARLY WORSENING'
+                WHEN saar_3m < -0.25 AND yoy_12m >= 0 THEN 'EARLY IMPROVEMENT'
+                WHEN saar_3m - yoy_12m >= 1.0 THEN 'WORSENING'
+                WHEN saar_3m - yoy_12m <= -1.0 THEN 'IMPROVING'
+                ELSE 'STEADY'
+            END
+        ELSE
+            CASE
+                WHEN saar_3m < 0 AND yoy_12m >= 0 THEN 'EARLY DOWNTURN'
+                WHEN saar_3m > 0 AND yoy_12m <= 0 THEN 'EARLY RECOVERY'
+                WHEN saar_3m - yoy_12m >= 2.0 THEN 'ACCELERATING'
+                WHEN saar_3m - yoy_12m <= -2.0 THEN 'DECELERATING'
+                ELSE 'STEADY'
+            END
     END AS inflection_signal,
     unit
 FROM momentum

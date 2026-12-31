@@ -173,9 +173,9 @@ const isRelettered = new Set(nationalRows.map((row) => row.classification_versio
 
 ```js
 const comparisonSectors = new Map([
-  ["it", {name: "IT and communications", color: "var(--canary)", matches: isInformationTechnology}],
-  ["manufacturing", {name: "Manufacturing", color: "var(--blue)", matches: isManufacturing}],
-  ["total", {name: "Total", color: "var(--reference)", matches: isTotalSector}]
+  ["it", {name: "IT and telecoms (K)", color: "var(--canary)", matches: isInformationTechnology}],
+  ["manufacturing", {name: "Manufacturing (C)", color: "var(--blue)", matches: isManufacturing}],
+  ["total", {name: "Total business (B-T)", color: "var(--reference)", matches: isTotalSector}]
 ]);
 const vacancyRates = labor
   .filter((row) => row.source_api === "eurostat" && row.indicator_code === "vacancy_rate" && isNumber(row.value))
@@ -196,7 +196,7 @@ const vacancyDomain = [0, d3.max(vacancyRates, (row) => row.value) ?? 1];
 const selectedRates = vacancyRates.filter((row) => vacancySelection.includes(row.country_code));
 ```
 
-Quarterly job vacancy rate: vacancies as a percent of all posts, filled and vacant. All panels share one scale, so heights compare across countries.
+Quarterly job vacancy rate from Eurostat `jvs_q_r21` (NACE Rev. 2.1): vacancies as a percent of all posts, filled and vacant. All panels share one scale, so heights compare across countries.
 
 <p class="reading"><strong>How to read.</strong> When all lines fall together, the whole economy is cooling. When the IT line falls faster than the total, demand for IT staff is weakening on its own.</p>
 

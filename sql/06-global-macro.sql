@@ -1,7 +1,9 @@
 -- Major economies macro comparison (OECD + Eurostat): CLI, Total & Youth Unemployment, CPI, GDP, Industrial Production.
+-- Uses exact calendar-date self-join so intervening gaps (e.g. US CPI) do not break later annual comparisons.
 WITH
-base AS (
+raw_macro AS (
     SELECT
+        series_id,
         country_code,
         country_name,
         source_api,
@@ -11,26 +13,25 @@ base AS (
         period_date,
         value,
         unit,
-        is_rate_or_pct,
-        CASE
-            WHEN frequency = 'M' AND lag(period_date, 12) OVER (PARTITION BY country_code, indicator_code ORDER BY period_date) = date_add('month', -12, period_date) THEN
-                CASE
-                    WHEN is_rate_or_pct THEN value - lag(value, 12) OVER (PARTITION BY country_code, indicator_code ORDER BY period_date)
-                    ELSE (value - lag(value, 12) OVER (PARTITION BY country_code, indicator_code ORDER BY period_date)) * 100e0
-                        / nullif(lag(value, 12) OVER (PARTITION BY country_code, indicator_code ORDER BY period_date), 0)
-                END
-            WHEN frequency = 'Q' AND lag(period_date, 4) OVER (PARTITION BY country_code, indicator_code ORDER BY period_date) = date_add('month', -12, period_date) THEN
-                CASE
-                    WHEN is_rate_or_pct THEN value - lag(value, 4) OVER (PARTITION BY country_code, indicator_code ORDER BY period_date)
-                    ELSE (value - lag(value, 4) OVER (PARTITION BY country_code, indicator_code ORDER BY period_date)) * 100e0
-                        / nullif(lag(value, 4) OVER (PARTITION BY country_code, indicator_code ORDER BY period_date), 0)
-                END
-        END AS yoy_change
+        is_rate_or_pct
     FROM lakehouse.canary.observations
     WHERE region_level = 'country'
       AND source_api IN ('oecd', 'eurostat')
       AND indicator_code IN ('unemp_total', 'unemp_youth', 'cpi_yoy', 'oecd_cli', 'gdp_yoy', 'ind_prod')
       AND value IS NOT NULL
+)
+, base AS (
+    SELECT
+        c.*,
+        CASE
+            WHEN p.value IS NULL THEN NULL
+            WHEN c.is_rate_or_pct THEN c.value - p.value
+            ELSE (c.value - p.value) * 100e0 / nullif(p.value, 0)
+        END AS yoy_change
+    FROM raw_macro c
+    LEFT JOIN raw_macro p
+      ON p.series_id = c.series_id
+     AND p.period_date = date_add('month', -12, c.period_date)
 )
 , pre2025 AS (
     SELECT
