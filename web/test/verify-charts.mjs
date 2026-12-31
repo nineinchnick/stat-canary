@@ -16,6 +16,7 @@ const {latestPerCountry, unemploymentGaps} = await component("selectors");
 const {countryColor, countryName} = await component("theme");
 
 const regimes = data("regime_scanner");
+const divergences = data("divergences");
 const withoutSectors = regimes.map(({sector_code, sector_name, ...row}) => row);
 const withSectors = withoutSectors.map((row) => ({...row, sector_code: row.series_id.split(":").at(-1), sector_name: "Name from the export"}));
 const adoption = data("ai_adoption");
@@ -26,6 +27,11 @@ const regions = withDates(data("regions")).map((row) => ({...row, region_name: r
 const wages = labor.filter((row) => row.indicator_code === "avg_gross_wage");
 const latestRegions = regions.filter((row) => row.period_date === regions.at(-1).period_date);
 const sectorAdoption = adoption.filter((row) => row.scope === "poland_sector" && row.ai_type === "Any AI technology");
+const aiDepthGe3 = adoption.filter((row) => row.scope === "eu_ai_depth" && row.ai_type === "3+ AI technologies" && row.year === 2026);
+const contractorCompare = [
+  ...labor.filter((row) => row.source_api === "eurostat" && row.country_code === "POL" && row.indicator_code === "lfs_emp_nace2d" && row.sector_code === "J62").map((row) => ({...row, line_key: "LFS J62"})),
+  ...labor.filter((row) => row.source_api === "dbw" && row.country_code === "POL" && row.indicator_code === "employment" && row.sector_code === "J").map((row) => ({...row, line_key: "GUS Payroll J"}))
+];
 const productionSeries = momentum.filter((row) => row.series_id === "eurostat:ind_prod:POL:B-D");
 const unemploymentSeries = momentum.filter((row) => row.series_id === "oecd:unemp_youth:USA:TOTAL");
 
@@ -35,6 +41,8 @@ const charts = new Map([
   ["trendChart, leading indicator", (width) => trendChart(macro.filter((row) => row.indicator_code === "oecd_cli"), {width, series: (row) => row.country_code, name: countryName, color: countryColor, reference: {value: 100, label: "Trend = 100"}})],
   ["trendChart, wages by sector", (width) => trendChart(wages, {width, y: "yoy_pct", series: (row) => row.sector_code, name: (code) => sectorLabel(wages.find((row) => row.sector_code === code)), color: () => "gray"})],
   ["rankedBars, AI adoption", (width) => rankedBars(sectorAdoption, {width, y: "entity_name", x: "ai_pct", color: () => "gray", formatX: (value) => formatValue(value, "pct"), reference: {value: 17.8, label: "Overall 17.8%"}})],
+  ["rankedBars, AI depth >=3", (width) => rankedBars(aiDepthGe3, {width, y: "entity_name", x: "ai_pct", color: () => "gray", formatX: (value) => formatValue(value, "pct")})],
+  ["trendChart, contractor shift", (width) => trendChart(contractorCompare, {width, y: "value", series: (row) => row.line_key, name: (key) => key, color: () => "gray", frequency: "Q"})],
   ["rankedBars, regional growth", (width) => rankedBars(latestRegions, {width, y: "region_name", x: "yoy_pct", color: () => "gray", formatX: (value) => formatChange(value)})],
   ["rankedBars, regional level", (width) => rankedBars(latestRegions, {width, y: "region_name", x: "value", color: () => "gray", formatX: (value) => formatValue(value, "PLN")})],
   ["gapChart", (width) => gapChart(latestPerCountry(unemploymentGaps(macro)), {width, name: countryName})],
@@ -69,6 +77,13 @@ for (const [page, items] of Object.entries(pages)) {
   }
 }
 console.log(`ok  example: ${zScoreExample(regimes)}`);
+
+assert.ok(divergences.length >= 4, `Expected at least 4 divergence cards, got ${divergences.length}`);
+for (const card of divergences) {
+  const combined = `${card.title} ${card.primary_value} ${card.comparison_value} ${card.spread_label} ${card.summary} ${card.counterevidence}`;
+  assert.doesNotMatch(combined, /\bundefined\b|\bNaN\b|\dE[+-]?\d/, `divergence card ${card.id}: ${combined}`);
+  console.log(`ok  divergence[${card.id}]: ${card.verdict} — ${card.title}`);
+}
 
 const emptyPages = [radarTakeaways({regimes: [], adoption: [], labor: [], macro: []}), globalTakeaways([]), aiLaborTakeaways({adoption: [], labor: []}), momentumTakeaways([]), regionTakeaways([])];
 assert.ok(emptyPages.flat().every((item) => item === null), "Takeaways must stay empty without data");

@@ -3,77 +3,34 @@ title: Canary Radar
 ---
 
 ```js
-import {zScoreChart, sparkline} from "./components/charts.js";
-import {formatChange, formatNumber, formatPeriod, formatPeriodText, formatValue, changeUnit, isNumber, withDates} from "./components/format.js";
-import {cyclePhase, headlineLeadingIndicator, isInformationTechnology, polandAiAdoption} from "./components/selectors.js";
+import {zScoreChart} from "./components/charts.js";
+import {formatChange, formatPeriod, formatValue, changeUnit, isNumber, withDates} from "./components/format.js";
 import {radarTakeaways, zScoreExample} from "./components/insights.js";
 import {indicatorLabel, sectorOfSeries, uniqueSeriesLabels} from "./components/labels.js";
 import {countryName, domainName, sourceName} from "./components/theme.js";
-import {dataTable, provenance, statusBadge, takeaways, tile, zScoreCell} from "./components/ui.js";
+import {canaryCard, coverageStrip, dataTable, provenance, statusBadge, takeaways, zScoreCell} from "./components/ui.js";
 ```
 
 ```js
 const meta = FileAttachment("data/meta.json").json();
+const divergences = FileAttachment("data/divergences.json").json();
 const regimes = FileAttachment("data/regime_scanner.json").json();
 const adoption = FileAttachment("data/ai_adoption.json").json();
 const labor = FileAttachment("data/labor_sectors.json").json().then(withDates);
 const macro = FileAttachment("data/global_macro.json").json().then(withDates);
 ```
 
-# Which public statistics have left their normal range?
+# Early signals in public economic and AI-era labor data
 
-<p class="standfirst">The radar compares every tracked series with its own 2019-2024 history. It flags the ones that now move unusually fast or unusually slowly.</p>
+<p class="standfirst">Five live cross-source checks compare Polish and European hiring, wages, AI depth, and real activity against their benchmarks. Null findings and counter-evidence stay on the front page alongside real divergences.</p>
 
 ${provenance(meta)}
 
-```js
-const breakouts = regimes.filter((row) => row.status.startsWith("BREAKOUT"));
-const watches = regimes.filter((row) => row.status.startsWith("WATCH"));
-const aiAdoption = polandAiAdoption(adoption);
-const itWages = labor
-  .filter((row) => row.country_code === "POL" && row.indicator_code === "avg_gross_wage" && isInformationTechnology(row) && isNumber(row.yoy_pct))
-  .sort((a, b) => a.date - b.date);
-const itWage = itWages.at(-1);
-const leading = headlineLeadingIndicator(macro);
-const leadingLatest = leading.at(-1);
-```
+## Canary divergence board
 
-<div class="tiles">
-  ${tile({
-    label: "Active breakouts",
-    value: breakouts.length,
-    note: `${breakouts.filter((row) => row.status.endsWith("HIGH")).length} high, ${breakouts.filter((row) => row.status.endsWith("LOW")).length} low. ${watches.length} on watch.`
-  })}
-  ${tile({
-    label: "Latest period",
-    value: formatPeriodText(meta[0]?.latest_period),
-    note: "Newest observation in any source"
-  })}
-  ${tile({
-    label: "Series tracked",
-    value: formatNumber(meta[0]?.series_count, 0),
-    note: `${formatNumber(meta[0]?.observation_count, 0)} observations, ${formatNumber(meta[0]?.country_count, 0)} countries`
-  })}
-  ${tile({
-    label: "Polish enterprises using AI",
-    value: formatValue(aiAdoption?.ai_pct, "pct"),
-    note: aiAdoption ? `${aiAdoption.year}, all sectors` : "Not loaded yet"
-  })}
-  ${tile({
-    label: "Poland IT/Comms wage, YoY",
-    value: formatChange(itWage?.yoy_pct),
-    note: itWage ? `${formatValue(itWage.value, itWage.unit)} in ${formatPeriod(itWage.date, itWage.frequency)}` : "Not loaded yet",
-    chart: sparkline(itWages.slice(-24), {y: "yoy_pct"})
-  })}
-  ${tile({
-    label: `${leadingLatest ? countryName(leadingLatest.country_code) : "OECD"} leading indicator`,
-    value: formatNumber(leadingLatest?.value, 1),
-    note: leadingLatest ? `${cyclePhase(leading) ?? "Phase unknown"} in ${formatPeriod(leadingLatest.date)}. Trend is 100.` : "Not loaded yet",
-    chart: sparkline(leading.slice(-24))
-  })}
-</div>
+<div class="canary-grid">${divergences.map(canaryCard)}</div>
 
-<div>${takeaways("What the canary sees right now", radarTakeaways({regimes, adoption, labor, macro}))}</div>
+<div>${takeaways("Additional radar checks", radarTakeaways({regimes, adoption, labor, macro}))}</div>
 
 ## Regime-shift scanner
 
@@ -118,8 +75,8 @@ const changeFormat = (value, i, rows) => formatChange(value, changeUnit(rows[i].
 
 <div class="card">
   <h2>Distance from normal</h2>
-  <h3>Latest change in a year, compared with the same series in 2019-2024, in standard deviations. ${selected.length > chartLimit ? `The ${charted.length} largest deviations of ${selected.length} series.` : `${charted.length} scored series.`}</h3>
-  <p class="reading"><strong>How to read this chart.</strong> Each dot is one series, and 0 is its usual pace. Inside the shaded band (-1.5 to +1.5), the change is ordinary. Past a dashed line (-2 or +2), it is a breakout. A dot at -2.7 moves far more slowly, or falls far faster, than usual. A dot at +2.0 does the opposite. Color shows direction, not good or bad.</p>
+  <h3>Latest change in a year, compared with the same series's historical baseline, in standard deviations. ${selected.length > chartLimit ? `The ${charted.length} largest deviations of ${selected.length} series.` : `${charted.length} scored series.`}</h3>
+  <p class="reading"><strong>How to read this chart.</strong> Each dot is one series, and 0 is its usual pace. Inside the shaded band (-1.5 to +1.5), the change is ordinary. Past a dashed line (-2 or +2), it is a breakout. Stale series (&gt;6 months behind) and short-history series without a baseline are hidden by default; toggle them in the filter bar above.</p>
   ${example ? html`<p class="reading"><strong>Example.</strong> ${example}</p>` : ""}
   <div class="chart">${resize((width) => zScoreChart(charted, {width, name: (row) => row.label}))}</div>
 </div>
@@ -151,3 +108,5 @@ const changeFormat = (value, i, rows) => formatChange(value, changeUnit(rows[i].
 </div>
 
 A breakout says that a series is unusual, not why. Check the [methodology](./methodology) before reading a flag as an effect of AI: classification changes and short histories also move z-scores.
+
+${coverageStrip(meta)}
