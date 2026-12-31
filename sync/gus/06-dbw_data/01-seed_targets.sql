@@ -15,6 +15,14 @@ USING (
 
     UNION ALL
 
+    -- Priority 2: Monthly national-economy mean/median wages (1713/1714, sec 2729) and employment (1715, sec 2402) by NACE 2.1 division
+    SELECT v.id_zmienna, v.id_przekroj, y, p, 2
+    FROM (VALUES (1713, 2729), (1714, 2729), (1715, 2402)) AS v(id_zmienna, id_przekroj)
+    CROSS JOIN UNNEST(sequence(2026, year(current_date))) AS ty(y)
+    CROSS JOIN UNNEST(sequence(247, 258)) AS tp(p)
+
+    UNION ALL
+
     -- Priority 3 / 6: Monthly enterprise-sector gross wages by section (id_okres 247..258 = M01..M12)
     SELECT 376, 12, y, p, CASE WHEN y >= year(current_date) - 1 THEN 3 ELSE 6 END
     FROM UNNEST(sequence(2022, year(current_date))) AS ty(y)

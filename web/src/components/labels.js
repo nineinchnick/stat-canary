@@ -5,6 +5,14 @@ const indicators = new Map([
   ["vacancies", "Vacancies"],
   ["avg_gross_wage", "Wages"],
   ["employment", "Employment"],
+  ["nat_mean_wage", "Mean wage (all firms)"],
+  ["nat_median_wage", "Median wage (all firms)"],
+  ["nat_employment", "Employment (all firms)"],
+  ["lfs_emp_nace2d", "LFS employment (incl. B2B)"],
+  ["firm_registrations", "New firm registrations"],
+  ["firm_bankruptcies", "Firm bankruptcies"],
+  ["services_prod", "Services output"],
+  ["services_turnover", "Services turnover"],
   ["unemp_total", "Unemployment (15+)"],
   ["unemp_youth", "Youth unemp. (<25)"],
   ["ind_prod", "Industrial output"],
@@ -15,7 +23,12 @@ const indicators = new Map([
   ["trucks_over_12t", "Heavy trucks (>12t)"]
 ]);
 
-const indicatorsBySector = new Set(["vacancy_rate", "vacancies", "avg_gross_wage", "employment"]);
+const indicatorsBySector = new Set([
+  "vacancy_rate", "vacancies", "avg_gross_wage", "employment",
+  "nat_mean_wage", "nat_median_wage", "nat_employment",
+  "lfs_emp_nace2d", "firm_registrations", "firm_bankruptcies",
+  "services_prod", "services_turnover"
+]);
 
 const wholeEconomyCodes = new Set(["TOTAL", "_T", ""]);
 
@@ -36,6 +49,8 @@ const sectors = new Map([
   ["B-S", "All business"],
   ["B-D", "Industry"],
   ["J", "IT & comms"],
+  ["J62", "Computer programming"],
+  ["J63", "Info services"],
   ["K", "Finance"],
   ["L", "Real estate"],
   ["M", "Professional"],
@@ -52,9 +67,14 @@ const sectorsRev21 = new Map([
   ["B-T", "All business"],
   ["J", "Publishing & media"],
   ["K", "IT & telecoms"],
+  ["62", "Computer programming"],
+  ["63", "Computing & data"],
   ["L", "Finance"],
   ["M", "Real estate"],
   ["N", "Professional"],
+  ["69", "Legal & accounting"],
+  ["70", "Management consultancy"],
+  ["73", "Advertising & research"],
   ["O", "Admin services"],
   ["P", "Public admin"],
   ["Q", "Education"],
