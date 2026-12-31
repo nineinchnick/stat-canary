@@ -11,7 +11,7 @@ USING (
         WHERE dataset = 'isoc_eb_ai'
           AND geo = ARRAY['PL', 'DE', 'FR', 'CZ', 'SE', 'DK', 'NL', 'EU27_2020']
           AND size_emp = 'GE10'
-          AND indic_is = 'E_AI_TANY'
+          AND indic_is = ARRAY['E_AI_TANY']
           AND unit = 'PC_ENT'
           AND since_time_period = '2021'
     ),
