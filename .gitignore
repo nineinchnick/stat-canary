@@ -1,0 +1,11 @@
+# Local Trino runtime and synced Iceberg data (persisted in S3)
+data/
+http-cache/
+hive-cache/
+bin/trino-*
+
+# Observable Framework build and generated JSON exports
+web/node_modules/
+web/dist/
+web/.observablehq/cache/
+web/src/data/*.json

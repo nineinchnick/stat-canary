@@ -1,0 +1,2306 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "API DBW",
+    "description": "The API DBW interface enables retrieval of data and metadata for further processing.\r\n\r\n<ul>\r\n<p>The API was created and intended for:</p>\r\n<li>people interested in activities of the state; </li>\r\n<li>companies building innovative products and services based on data; </li>\r\n<li>non-governmental organizations that use data in their daily work; </li>\r\n<li>scientists carrying out research; </li>\r\n<li>public administration employees preparing reports and analysis.</li>\r\n</ul>\r\n\r\nABOUT API\r\n\r\n\r\n<ol>\r\n<li> \r\nData formats\r\n\r\nThe data is made available via REST API in JSON or CSV format.\r\n\r\n<li>Limits and API key  </li>\r\n\r\nFor security and performance reasons, the following request limits have been introduced:\r\n<ul>\r\n<li>An anonymous user (not logged in) can make up to 5 requests per second, 100 requests per 15 minutes, 1,000 requests per 12 hours, 10,000 requests per 7 days. </li>\r\n<li>A registered user can make up to 10 requests per second, 500 requests per 15 minutes, 5,000 per 12 hours, 50,000 per 7 days. </li>\r\n  \r\n</ul> \r\n\r\nA registered user must have an API key , which can be obtained after contacting the email address <a href =\"mailto:api-dbw@stat.gov.pl \"> api-dbw@stat.gov.pl </a>. The downloaded key must be entered on the API DBW website. After clicking on the \"Authorize\" button, a window will open, where the obtained key should be entered in the \"Value\" field. The operation should be confirmed with the \"Authorize\" button, it will add the API key to each http request by placing it in the header named \"X-ClientId\". When using the API outside the site, to each request, you must include the API key in the header named \"X-ClientId\".\r\n\r\n<li>Versioning </li>\r\n\r\nChanging the API version is possible by modification of the path in the method according to the following scheme: https://api-dbw.stat.gov.pl/api/version/rest-of-path. \r\n\r\nIf the API version is not given in the path, the response from the latest version will be returned.\r\n\r\nExample without specifying the API version:\r\n\r\n<a href =\"https://api-dbw.stat.gov.pl/api/area/area-area \">https://api-dbw.stat.gov.pl/api/area/area-area </a> \r\n\r\nAvailable API versions:\r\n<ul><li>1.0.0</li>\r\n<li>1.1.0</li>\r\n<li>1.2.0</li></ul>\r\n\r\nSince version 1.2.0 the API maintenance dates have changed, please read the information contained in the latest <a href =\"/api/version \"> API version </a>\r\n\r\n \r\n\r\n<li>Language versions </li>\r\n\r\nChanging the API language is done by calling the method with the \"lang\" parameter\r\nExample in English:\r\n\r\n<a href =\"https://api-dbw.stat.gov.pl/api/area/area-area?lang=en\">https://api-dbw.stat.gov.pl/api/area/area-area?lang=en </a>\r\n\r\nCalling the method without the \"lang\" parameter or with a wrong value always returns data in Polish.\r\n\r\nAttention:\r\n\r\nCurrently two languages are supported:\r\n<ul>\r\n<li>en</li>\r\n<li>pl</li>\r\n  \r\n</ul> \r\n\r\n      \r\n<li>Sorting and filtering </li>\r\n\r\nSome methods allow to sort the results using the \"sorts\" parameter:\r\n<ul>\r\n<li>To use a sorting option, enter the name of the field, by which the user wants to sort.</li>\r\n<li>To change the sort order, prefix the field name with \"-\".</li>\r\n<li>To sort by many fields, separate them using mark \",\".</li> \r\n</ul> \r\n\r\nSome methods allow to filter the results using the \"filters\" parameter;      \r\n<ul>\r\n<li>To use filtering option, enter the name of the field. on which the user wants to filter, then provide the appropriate operator and a field value.</li>\r\n<li>To filter on many fields, separate the conditions with mark\",\"..</li>\r\n</ul> \r\n\r\n\r\n\r\nA list of available operators for filtering:\r\n<ul>\r\n<li> == Equals</li>\r\n<li> != Different from</li>\r\n<li> > Greater than</li>\r\n<li> < Less than</li>\r\n<li> >= Greater-than or equal to</li>\r\n<li> <= Less-than or equal to</li>\r\n<li> @= Contains</li>\r\n<li> _= Starts with</li>\r\n<li> !@= Does not contain</li>\r\n<li> !_= Does not start with</li>\r\n<li> @=* Contains not case-sensitive (text fields)</li>\r\n<li> _=* Starts with not case-sensitive (text fields)</li>\r\n<li> ==* Equals to not case-sensitive (text fields)</li>\r\n<li> !=* Different from not case-sensitive (text fields)</li>\r\n<li> !@=* Does not contain case-sensitive c (text fields)</li>\r\n<li> !_=* Does not begin with case-insensitive (text fields)</li>\r\n</ul>\r\n\r\nExample of using filtering:\r\n<ul>\r\n<li><a href =\"https://api-dbw.stat.gov.pl/api/dictionaries/date-dictionary?filters=id-rok==1999\">https://api-dbw.stat.gov.pl/api/dictionaries/date-dictionary?filters=id-rok==1999</a></li>\r\n<li>The call will only search for data where the \"id-rok\" is equal to \"1999\"</li>\r\n</ul>\r\n</ol>\r\n\r\nHow to use the DBW API?\r\n<ol>\r\n<p>Data in the DBW API is organized by variables and cross-sections. To retrieve data for any variable, use the Variables section (endpoint: <b>variable-data-section</b>), e.g.:</p>\r\n<p><a href =\"https://api-dbw.stat.gov.pl/api/variable/variable-data-section?id-zmienna=305&id-przekroj=736&id-rok=2023&id-okres=251&ile-na-stronie=5000&numer-strony=0&lang=en\">https://api-dbw.stat.gov.pl/api/variable/variable-data-section?id-zmienna=305&id-przekroj=736&id-rok=2023&id-okres=251&ile-na-stronie=5000&numer-strony=0&lang=en</a></p>\r\n<p>As a result, you will get data for the Price indices of consumer goods and services for May 2023.</p>\r\n<p>For a full list of available variables with cross-sections and periods, get the endpoint <b>variable-section-periods</b>: <a href =\"https://api-dbw.stat.gov.pl/api/variable/variable-section-periods?ile-na-stronie=5000&numer-strony=0&lang=en\">https://api-dbw.stat.gov.pl/api/variable/variable-section-periods?ile-na-stronie=5000&numer-strony=0&lang=en</a>. Remember about paging, the DBW API is continuously extending its information scope.</p>\r\n<p>Statistical data is available in different frequencies and period types. Combine the information obtained from the variable-section-periods endpoint (see above) with the <b>periods-dictionary</b>: <a href =\"https://api-dbw.stat.gov.pl/api/dictionaries/periods-dictionary?page=1&page-size=5000&lang=en\">https://api-dbw.stat.gov.pl/api/dictionaries/periods-dictionary?page=1&page-size=5000&lang=en</a><p>\r\n<p>Then decode the data using following endpoints:</p>\r\n<ul>\r\n<li><b>variable-section-position</b> (in the Variables section) - you can find here the names of the dimensions („nazwa-wymiar”) and items of the dimensions („nazwa-pozycja”) in the selected cross-section („id-przekroj”), e.g. for the cross-section with id 736: <a href =\"https://api-dbw.stat.gov.pl/api/variable/variable-section-position?id-przekroj=736&lang=en\">https://api-dbw.stat.gov.pl/api/variable/variable-section-position?id-przekroj=736&lang=en</a></li>\r\n<li><b>way-of-presentation</b> (in the Dictionaries section) - you can find here the names of all types of information with the measure units, e.g. id 2 is for \"previous period=100\": <a href =\"https://api-dbw.stat.gov.pl/api/dictionaries/way-of-presentation?page=1&page-size=5000&lang=en\">https://api-dbw.stat.gov.pl/api/dictionaries/way-of-presentation?page=1&page-size=5000&lang=en</a></li>\r\n</ul>\r\n<p>Data published by public statistics also include additional information. This can be information about preliminary data or that data are not released due to statistical confidentiality. In this case, the following dictionaries can be useful: <b>no-value-dictionary</b>, <b>flag-dictionary</b> and <b>confidentionality-dictionary</b>.</p>\r\n</ol>\r\n\r\nContact\r\n<ul>\r\n<p>\r\nIf you have any questions or problems with the operation of the DBW API, please report them to:\r\n<a href =\"mailto:api-dbw@stat.gov.pl \"> api-dbw@stat.gov.pl </a>.\r\n</p>\r\n</<ul>",
+    "version": "en"
+  },
+  "paths": {
+    "/api/area/area-area": {
+      "get": {
+        "tags": [
+          "AreaDBW"
+        ],
+        "summary": "Get a list of DBW domaines (as a structure).",
+        "description": "",
+        "parameters": [
+          {
+            "name": "lang",
+            "in": "query",
+            "description": "Language selection, available values \"pl\" and \"en\".",
+            "schema": {
+              "type": "string",
+              "default": "pl"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Data found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/obszar-1-1-0"
+                  }
+                }
+              },
+              "text/csv": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/obszar-1-1-0"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The server was unable to process the request."
+          },
+          "401": {
+            "description": "Invalid API key or key has expired."
+          },
+          "404": {
+            "description": "The requested resource was not found."
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          },
+          {}
+        ]
+      }
+    },
+    "/api/area/area-variable": {
+      "get": {
+        "tags": [
+          "AreaDBW"
+        ],
+        "summary": "Get a list of variables from the indicated of DBW domain.",
+        "description": "",
+        "parameters": [
+          {
+            "name": "id-obszaru",
+            "in": "query",
+            "description": "area id",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 0
+            },
+            "example": 16
+          },
+          {
+            "name": "lang",
+            "in": "query",
+            "description": "Language selection, available values \"pl\" and \"en\".",
+            "schema": {
+              "type": "string",
+              "default": "pl"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Data found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/zmienna-obszar"
+                  }
+                }
+              },
+              "text/csv": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/zmienna-obszar"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The server was unable to process the request."
+          },
+          "401": {
+            "description": "Invalid API key or key has expired."
+          },
+          "404": {
+            "description": "The requested resource was not found."
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          },
+          {}
+        ]
+      }
+    },
+    "/api/dictionaries/date-dictionary": {
+      "get": {
+        "tags": [
+          "Dictionaries"
+        ],
+        "summary": "Get a list of items from the dictionary of dates.",
+        "description": "",
+        "parameters": [
+          {
+            "name": "filters",
+            "in": "query",
+            "description": "Search filters, a description and a list of available filters is at the top of the page.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sorts",
+            "in": "query",
+            "description": "Data sorting, description of the operation is at the top of the page.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Data page number.",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            }
+          },
+          {
+            "name": "page-size",
+            "in": "query",
+            "description": "Data page size, maximum value 5000.",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 100
+            }
+          },
+          {
+            "name": "lang",
+            "in": "query",
+            "description": "Language selection, available values \"pl\" and \"en\".",
+            "schema": {
+              "type": "string",
+              "default": "pl"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Data found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/data-page"
+                }
+              },
+              "text/csv": {
+                "schema": {
+                  "$ref": "#/components/schemas/data-page"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The server was unable to process the request."
+          },
+          "401": {
+            "description": "Invalid API key or key has expired."
+          },
+          "404": {
+            "description": "The requested resource was not found."
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          },
+          {}
+        ],
+        "x-trino": {
+          "resultsPath": "data",
+          "parameterDefaults": {
+            "page-size": 5000
+          },
+          "pageParam": "page",
+          "limitParam": "page-size",
+          "totalPagesPath": "page-count"
+        }
+      }
+    },
+    "/api/dictionaries/periods-dictionary": {
+      "get": {
+        "tags": [
+          "Dictionaries"
+        ],
+        "summary": "Get a list of items from the dictionary of periods.",
+        "description": "",
+        "parameters": [
+          {
+            "name": "filters",
+            "in": "query",
+            "description": "Search filters, a description and a list of available filters is at the top of the page.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sorts",
+            "in": "query",
+            "description": "Data sorting, description of the operation is at the top of the page.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Data page number.",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            }
+          },
+          {
+            "name": "page-size",
+            "in": "query",
+            "description": "Data page size, maximum value 5000.",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 100
+            }
+          },
+          {
+            "name": "lang",
+            "in": "query",
+            "description": "Language selection, available values \"pl\" and \"en\".",
+            "schema": {
+              "type": "string",
+              "default": "pl"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Data found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/okres-page"
+                }
+              },
+              "text/csv": {
+                "schema": {
+                  "$ref": "#/components/schemas/okres-page"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The server was unable to process the request."
+          },
+          "401": {
+            "description": "Invalid API key or key has expired."
+          },
+          "404": {
+            "description": "The requested resource was not found."
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          },
+          {}
+        ],
+        "x-trino": {
+          "resultsPath": "data",
+          "parameterDefaults": {
+            "page-size": 5000
+          },
+          "pageParam": "page",
+          "limitParam": "page-size",
+          "totalPagesPath": "page-count"
+        }
+      }
+    },
+    "/api/dictionaries/way-of-presentation": {
+      "get": {
+        "tags": [
+          "Dictionaries"
+        ],
+        "summary": "Get a list of items from the dictionary of information types with a measure units",
+        "description": "",
+        "parameters": [
+          {
+            "name": "filters",
+            "in": "query",
+            "description": "Search filters, a description and a list of available filters is at the top of the page.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sorts",
+            "in": "query",
+            "description": "Data sorting, description of the operation is at the top of the page.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Data page number.",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            }
+          },
+          {
+            "name": "page-size",
+            "in": "query",
+            "description": "Data page size, maximum value 5000.",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 100
+            }
+          },
+          {
+            "name": "lang",
+            "in": "query",
+            "description": "Language selection, available values \"pl\" and \"en\".",
+            "schema": {
+              "type": "string",
+              "default": "pl"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Data found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/sposob-prezentacji-miara-page-1.1.0"
+                }
+              },
+              "text/csv": {
+                "schema": {
+                  "$ref": "#/components/schemas/sposob-prezentacji-miara-page-1.1.0"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The server was unable to process the request."
+          },
+          "401": {
+            "description": "Invalid API key or key has expired."
+          },
+          "404": {
+            "description": "The requested resource was not found."
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          },
+          {}
+        ],
+        "x-trino": {
+          "resultsPath": "data",
+          "parameterDefaults": {
+            "page-size": 5000
+          },
+          "pageParam": "page",
+          "limitParam": "page-size",
+          "totalPagesPath": "page-count"
+        }
+      }
+    },
+    "/api/dictionaries/no-value-dictionary": {
+      "get": {
+        "tags": [
+          "Dictionaries"
+        ],
+        "summary": "Get a list of items from the dictionary of no value.",
+        "description": "",
+        "parameters": [
+          {
+            "name": "filters",
+            "in": "query",
+            "description": "Search filters, a description and a list of available filters is at the top of the page.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sorts",
+            "in": "query",
+            "description": "Data sorting, description of the operation is at the top of the page.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Data page number.",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            }
+          },
+          {
+            "name": "page-size",
+            "in": "query",
+            "description": "Data page size, maximum value 5000.",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 100
+            }
+          },
+          {
+            "name": "lang",
+            "in": "query",
+            "description": "Language selection, available values \"pl\" and \"en\".",
+            "schema": {
+              "type": "string",
+              "default": "pl"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Data found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/brak-wartosci-page"
+                }
+              },
+              "text/csv": {
+                "schema": {
+                  "$ref": "#/components/schemas/brak-wartosci-page"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The server was unable to process the request."
+          },
+          "401": {
+            "description": "Invalid API key or key has expired."
+          },
+          "404": {
+            "description": "The requested resource was not found."
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          },
+          {}
+        ],
+        "x-trino": {
+          "resultsPath": "data",
+          "parameterDefaults": {
+            "page-size": 5000
+          },
+          "pageParam": "page",
+          "limitParam": "page-size",
+          "totalPagesPath": "page-count"
+        }
+      }
+    },
+    "/api/dictionaries/confidentionality-dictionary": {
+      "get": {
+        "tags": [
+          "Dictionaries"
+        ],
+        "summary": "Get a list of items from  the dictionary of confidentiality.",
+        "description": "",
+        "parameters": [
+          {
+            "name": "filters",
+            "in": "query",
+            "description": "Search filters, a description and a list of available filters is at the top of the page.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sorts",
+            "in": "query",
+            "description": "Data sorting, description of the operation is at the top of the page.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Data page number.",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            }
+          },
+          {
+            "name": "page-size",
+            "in": "query",
+            "description": "Data page size, maximum value 5000.",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 100
+            }
+          },
+          {
+            "name": "lang",
+            "in": "query",
+            "description": "Language selection, available values \"pl\" and \"en\".",
+            "schema": {
+              "type": "string",
+              "default": "pl"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Data found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/tajnosc-page"
+                }
+              },
+              "text/csv": {
+                "schema": {
+                  "$ref": "#/components/schemas/tajnosc-page"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The server was unable to process the request."
+          },
+          "401": {
+            "description": "Invalid API key or key has expired."
+          },
+          "404": {
+            "description": "The requested resource was not found."
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          },
+          {}
+        ],
+        "x-trino": {
+          "resultsPath": "data",
+          "parameterDefaults": {
+            "page-size": 5000
+          },
+          "pageParam": "page",
+          "limitParam": "page-size",
+          "totalPagesPath": "page-count"
+        }
+      }
+    },
+    "/api/dictionaries/flag-dictionary": {
+      "get": {
+        "tags": [
+          "Dictionaries"
+        ],
+        "summary": "Get a list of items from the dictionary of flags.",
+        "description": "",
+        "parameters": [
+          {
+            "name": "filters",
+            "in": "query",
+            "description": "Search filters, a description and a list of available filters is at the top of the page.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sorts",
+            "in": "query",
+            "description": "Data sorting, description of the operation is at the top of the page.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Data page number.",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            }
+          },
+          {
+            "name": "page-size",
+            "in": "query",
+            "description": "Data page size, maximum value 5000.",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 100
+            }
+          },
+          {
+            "name": "lang",
+            "in": "query",
+            "description": "Language selection, available values \"pl\" and \"en\".",
+            "schema": {
+              "type": "string",
+              "default": "pl"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Data found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/flaga-pages"
+                }
+              },
+              "text/csv": {
+                "schema": {
+                  "$ref": "#/components/schemas/flaga-pages"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The server was unable to process the request."
+          },
+          "401": {
+            "description": "Invalid API key or key has expired."
+          },
+          "404": {
+            "description": "The requested resource was not found."
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          },
+          {}
+        ],
+        "x-trino": {
+          "resultsPath": "data",
+          "parameterDefaults": {
+            "page-size": 5000
+          },
+          "pageParam": "page",
+          "limitParam": "page-size",
+          "totalPagesPath": "page-count"
+        }
+      }
+    },
+    "/api/variable/variable-section-periods": {
+      "get": {
+        "tags": [
+          "Variable"
+        ],
+        "summary": "Get a list of variables with sections and peroids.",
+        "description": "",
+        "parameters": [
+          {
+            "name": "ile-na-stronie",
+            "in": "query",
+            "description": "Data page size, maximum value 5000.",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 50
+            },
+            "example": 50
+          },
+          {
+            "name": "numer-strony",
+            "in": "query",
+            "description": "Data page number.",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 0
+            },
+            "example": 0,
+            "required": true
+          },
+          {
+            "name": "lang",
+            "in": "query",
+            "description": "Language selection, available values \"pl\" and \"en\".",
+            "schema": {
+              "type": "string",
+              "default": "pl"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Data found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/zmienne-przekroje-okresy-page"
+                }
+              },
+              "text/csv": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/zmienne-przekroje-okresy-page"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The server was unable to process the request."
+          },
+          "401": {
+            "description": "Invalid API key or key has expired."
+          },
+          "404": {
+            "description": "The requested resource was not found."
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          },
+          {}
+        ],
+        "x-trino": {
+          "resultsPath": "data",
+          "parameterDefaults": {
+            "ile-na-stronie": 5000
+          }
+        }
+      }
+    },
+    "/api/variable/variable-section-position": {
+      "get": {
+        "tags": [
+          "Variable"
+        ],
+        "summary": "Get a list of available dimensions and dimension positions for a specific cross-section.",
+        "description": "",
+        "parameters": [
+          {
+            "name": "id-przekroj",
+            "in": "query",
+            "description": "cross-section id",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "example": 50
+          },
+          {
+            "name": "lang",
+            "in": "query",
+            "description": "Language selection, available values \"pl\" and \"en\".",
+            "schema": {
+              "type": "string",
+              "default": "pl"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Data found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/wymiary-pozycje-przekroj-1-2-0"
+                  }
+                }
+              },
+              "text/csv": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/wymiary-pozycje-przekroj-1-2-0"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The server was unable to process the request."
+          },
+          "401": {
+            "description": "Invalid API key or key has expired."
+          },
+          "404": {
+            "description": "The requested resource was not found."
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          },
+          {}
+        ]
+      }
+    },
+    "/api/variable/variable-data-section": {
+      "get": {
+        "tags": [
+          "Variable"
+        ],
+        "summary": "Get data for a specific variables in the specific disaggregations and period for the chosen year.",
+        "description": "",
+        "parameters": [
+          {
+            "name": "id-zmienna",
+            "in": "query",
+            "description": "section id",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "example": 581
+          },
+          {
+            "name": "id-przekroj",
+            "in": "query",
+            "description": "cross-section id",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "example": 50
+          },
+          {
+            "name": "id-rok",
+            "in": "query",
+            "description": "year id",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "example": 2019
+          },
+          {
+            "name": "id-okres",
+            "in": "query",
+            "description": "peroid id",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "example": 282
+          },
+          {
+            "name": "ile-na-stronie",
+            "in": "query",
+            "description": "Data page size, maximum value 5000.",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 50
+            },
+            "example": 50
+          },
+          {
+            "name": "numer-strony",
+            "in": "query",
+            "description": "Data page number.",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 0
+            },
+            "example": 0,
+            "required": true
+          },
+          {
+            "name": "lang",
+            "in": "query",
+            "description": "Language selection, available values \"pl\" and \"en\".",
+            "schema": {
+              "type": "string",
+              "default": "pl"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Data found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/dane-przekroje-zmienna-page"
+                }
+              },
+              "text/csv": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/dane-przekroje-zmienna-page"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The server was unable to process the request."
+          },
+          "401": {
+            "description": "Invalid API key or key has expired."
+          },
+          "404": {
+            "description": "The requested resource was not found."
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          },
+          {}
+        ],
+        "x-trino": {
+          "resultsPath": "data",
+          "parameterDefaults": {
+            "ile-na-stronie": 5000
+          }
+        }
+      }
+    },
+    "/api/variable/variable-meta": {
+      "get": {
+        "tags": [
+          "Variable"
+        ],
+        "summary": "Get a full set of metadata for a specific variable.",
+        "description": "",
+        "parameters": [
+          {
+            "name": "id-zmiennej",
+            "in": "query",
+            "description": "section id",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "example": 581
+          },
+          {
+            "name": "lang",
+            "in": "query",
+            "description": "Language selection, available values \"pl\" and \"en\".",
+            "schema": {
+              "type": "string",
+              "default": "pl"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Data found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/metryczka"
+                  }
+                }
+              },
+              "text/csv": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/metryczka"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The server was unable to process the request."
+          },
+          "401": {
+            "description": "Invalid API key or key has expired."
+          },
+          "404": {
+            "description": "The requested resource was not found."
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          },
+          {}
+        ]
+      }
+    },
+    "/api/version": {
+      "get": {
+        "tags": [
+          "Version"
+        ],
+        "summary": "Check the current API version.",
+        "description": "",
+        "responses": {
+          "200": {
+            "description": "Data found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/version-1-2-0"
+                  }
+                }
+              },
+              "text/csv": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/version-1-2-0"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The server was unable to process the request."
+          },
+          "401": {
+            "description": "Invalid API key or key has expired."
+          },
+          "404": {
+            "description": "The requested resource was not found."
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          },
+          {}
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "akty-prawne": {
+        "type": "object",
+        "properties": {
+          "id-akt": {
+            "type": "integer",
+            "description": "id_akt",
+            "format": "int64",
+            "example": 324
+          },
+          "tytul-akt": {
+            "type": "string",
+            "description": "tytul_akt",
+            "example": "ustawa z dnia 24 września 2010 r. o ewidencji ludności"
+          },
+          "adres-publikacyjny": {
+            "type": "string",
+            "description": "adres_publikacyjny",
+            "example": "(Dz. U. z 2021 r. poz. 510, z późn. zm.)"
+          },
+          "inne-publikacje": {
+            "type": "string",
+            "description": "inne_publikacje",
+            "example": "inne publikacje..."
+          }
+        },
+        "additionalProperties": false
+      },
+      "available-versions": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "string",
+            "description": "version",
+            "nullable": true,
+            "example": "1.1.0"
+          },
+          "release-date": {
+            "type": "string",
+            "description": "release_date",
+            "nullable": true,
+            "example": "2023-01-01"
+          },
+          "deprecation-date": {
+            "type": "string",
+            "description": "deprecation_date",
+            "nullable": true,
+            "example": "2024-06-01"
+          }
+        },
+        "additionalProperties": false
+      },
+      "badania": {
+        "type": "object",
+        "properties": {
+          "id-badanie": {
+            "type": "integer",
+            "description": "id_badanie",
+            "format": "int64",
+            "example": 40
+          },
+          "symbol-badanie": {
+            "type": "string",
+            "description": "symbol_badanie",
+            "example": "1.21.07"
+          },
+          "temat-badanie": {
+            "type": "string",
+            "description": "temat_badanie",
+            "example": "Bilanse stanu i struktury ludności według cech demograficznych"
+          },
+          "badanie-cel": {
+            "type": "string",
+            "description": "badanie_cel",
+            "example": "Celem badania jest dostarczenie informacji dotyczących zmiany liczby ludności oraz podstawowych struktur (płeć, wiek, rozmieszczenie terytorialne) z uwagi na konieczność obserwacji tempa i kierunków rozwoju wybranych grup ludności w powiązaniu ze zmianami w systemie szkolnictwa, rynku pracy czy starzenia się ludności. \r\nDane o liczbie i strukturze ludności Polski przedstawiające stan w określonym momencie w układzie przestrzennym są jednymi z podstawowych informacji statystycznych, do których odnosi się wiele innych informacji z życia społecznego i gospodarczego, np.: dochody ludności, spożycie, produkcja, efekty gospodarki mieszkaniowej, infrastruktura, usługi medyczne, poziom edukacji."
+          }
+        },
+        "additionalProperties": false
+      },
+      "brak-wartosci": {
+        "type": "object",
+        "properties": {
+          "id-brak-wartosci": {
+            "type": "integer",
+            "description": "id_brak_wartosci",
+            "format": "int32",
+            "example": 38
+          },
+          "oznaczenie": {
+            "type": "string",
+            "description": "oznaczenie",
+            "example": "(.)"
+          },
+          "nazwa": {
+            "type": "string",
+            "description": "nazwa",
+            "example": "brak informacji, konieczność zachowania tajemnicy statystycznej lub że wypełnienie pozycji jest niemożliwe albo niecelowe"
+          }
+        },
+        "additionalProperties": false
+      },
+      "brak-wartosci-page": {
+        "type": "object",
+        "properties": {
+          "page-number": {
+            "type": "integer",
+            "description": "page_Number",
+            "format": "int32",
+            "nullable": true,
+            "example": 1
+          },
+          "page-size": {
+            "type": "integer",
+            "description": "page_Size",
+            "format": "int32",
+            "nullable": true,
+            "example": 1
+          },
+          "page-count": {
+            "type": "integer",
+            "description": "page_Count",
+            "format": "int32",
+            "nullable": true,
+            "example": 50
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/brak-wartosci"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "czestotliwosci": {
+        "type": "object",
+        "properties": {
+          "id-czestotliwosc": {
+            "type": "integer",
+            "description": "id_czestotliwosc",
+            "format": "int32",
+            "example": 1
+          },
+          "nazwa-czestotliwosc": {
+            "type": "string",
+            "description": "nazwa_czestotliwosc",
+            "example": "Rok"
+          }
+        },
+        "additionalProperties": false
+      },
+      "dane-przekroje-zmienna": {
+        "type": "object",
+        "properties": {
+          "rownumber": {
+            "type": "integer",
+            "description": "rowNumber",
+            "format": "int64",
+            "example": 1
+          },
+          "id-zmienna": {
+            "type": "integer",
+            "description": "id_zmienna",
+            "format": "int32",
+            "example": 581
+          },
+          "id-przekroj": {
+            "type": "integer",
+            "description": "id_przekroj",
+            "format": "int64",
+            "example": 50
+          },
+          "id-wymiar-1": {
+            "type": "integer",
+            "description": "id_wymiar_1",
+            "format": "int64",
+            "example": 10
+          },
+          "id-pozycja-1": {
+            "type": "integer",
+            "description": "id_pozycja_1",
+            "format": "int64",
+            "example": 33617
+          },
+          "id-wymiar-2": {
+            "type": "integer",
+            "description": "id_wymiar_2",
+            "format": "int64",
+            "example": 3
+          },
+          "id-pozycja-2": {
+            "type": "integer",
+            "description": "id_pozycja_2",
+            "format": "int64",
+            "example": 6655092
+          },
+          "id-wymiar-3": {
+            "type": "integer",
+            "description": "id_wymiar_3",
+            "format": "int64",
+            "example": 1
+          },
+          "id-pozycja-3": {
+            "type": "integer",
+            "description": "id_pozycja_3",
+            "format": "int64",
+            "example": 6648208
+          },
+          "id-wymiar-4": {
+            "type": "integer",
+            "description": "id_wymiar_4",
+            "format": "int64",
+            "example": 115
+          },
+          "id-pozycja-4": {
+            "type": "integer",
+            "description": "id_pozycja_4",
+            "format": "int64",
+            "example": 6702863
+          },
+          "id-wymiar-5": {
+            "type": "integer",
+            "description": "id_wymiar_5",
+            "format": "int64",
+            "example": 0
+          },
+          "id-pozycja-5": {
+            "type": "integer",
+            "description": "id_pozycja_5",
+            "format": "int64",
+            "example": 0
+          },
+          "id-wymiar-6": {
+            "type": "integer",
+            "description": "id_wymiar_6",
+            "format": "int64",
+            "example": 0
+          },
+          "id-pozycja-6": {
+            "type": "integer",
+            "description": "id_pozycja_6",
+            "format": "int64",
+            "example": 0
+          },
+          "id-wymiar-7": {
+            "type": "integer",
+            "description": "id_wymiar_7",
+            "format": "int64",
+            "example": 0
+          },
+          "id-pozycja-7": {
+            "type": "integer",
+            "description": "id_pozycja_7",
+            "format": "int64",
+            "example": 0
+          },
+          "id-wymiar-8": {
+            "type": "integer",
+            "description": "id_wymiar_8",
+            "format": "int64",
+            "example": 0
+          },
+          "id-pozycja-8": {
+            "type": "integer",
+            "description": "id_pozycja_8",
+            "format": "int64",
+            "example": 0
+          },
+          "id-wymiar-9": {
+            "type": "integer",
+            "description": "id_wymiar_9",
+            "format": "int64",
+            "example": 0
+          },
+          "id-pozycja-9": {
+            "type": "integer",
+            "description": "id_pozycja_9",
+            "format": "int64",
+            "example": 0
+          },
+          "id-wymiar-10": {
+            "type": "integer",
+            "description": "id_wymiar_10",
+            "format": "int64",
+            "example": 0
+          },
+          "id-pozycja-10": {
+            "type": "integer",
+            "description": "id_pozycja_10",
+            "format": "int64",
+            "example": 0
+          },
+          "id-wymiar-11": {
+            "type": "integer",
+            "description": "id_wymiar_11",
+            "format": "int64",
+            "example": 0
+          },
+          "id-pozycja-11": {
+            "type": "integer",
+            "description": "id_pozycja_11",
+            "format": "int64",
+            "example": 0
+          },
+          "id-wymiar-12": {
+            "type": "integer",
+            "description": "id_wymiar_12",
+            "format": "int64",
+            "example": 0
+          },
+          "id-pozycja-12": {
+            "type": "integer",
+            "description": "id_pozycja_12",
+            "format": "int64",
+            "example": 0
+          },
+          "id-wymiar-13": {
+            "type": "integer",
+            "description": "id_wymiar_13",
+            "format": "int64",
+            "example": 0
+          },
+          "id-pozycja-13": {
+            "type": "integer",
+            "description": "id_pozycja_13",
+            "format": "int64",
+            "example": 0
+          },
+          "id-wymiar-14": {
+            "type": "integer",
+            "description": "id_wymiar_14",
+            "format": "int64",
+            "example": 0
+          },
+          "id-pozycja-14": {
+            "type": "integer",
+            "description": "id_pozycja_14",
+            "format": "int64",
+            "example": 0
+          },
+          "id-wymiar-15": {
+            "type": "integer",
+            "description": "id_wymiar_15",
+            "format": "int64",
+            "example": 0
+          },
+          "id-pozycja-15": {
+            "type": "integer",
+            "description": "id_pozycja_15",
+            "format": "int64",
+            "example": 0
+          },
+          "id-okres": {
+            "type": "integer",
+            "description": "id_okres",
+            "format": "int32",
+            "example": 282
+          },
+          "id-sposob-prezentacji-miara": {
+            "type": "integer",
+            "description": "iid_sposob_prezentacji_miarad",
+            "format": "int32",
+            "example": 93
+          },
+          "id-daty": {
+            "type": "integer",
+            "description": "id_daty",
+            "format": "int32",
+            "example": 2019
+          },
+          "id-brak-wartosci": {
+            "type": "integer",
+            "description": "id_brak_wartosci",
+            "format": "int32",
+            "example": 253
+          },
+          "id-tajnosci": {
+            "type": "integer",
+            "description": "id_tajnosci",
+            "format": "int32",
+            "example": 43
+          },
+          "id-flaga": {
+            "type": "integer",
+            "description": "id_flaga",
+            "format": "int32",
+            "example": 33
+          },
+          "wartosc": {
+            "type": "number",
+            "description": "wartosc",
+            "format": "double",
+            "example": 193802
+          },
+          "wartosc-opisowa": {
+            "type": "string",
+            "description": "wartosc_opisowa",
+            "example": "0"
+          },
+          "precyzja": {
+            "type": "integer",
+            "description": "precyzja",
+            "format": "int32",
+            "example": 2
+          }
+        },
+        "additionalProperties": false
+      },
+      "dane-przekroje-zmienna-page": {
+        "type": "object",
+        "properties": {
+          "page-number": {
+            "type": "integer",
+            "description": "page_number",
+            "format": "int32",
+            "example": 1
+          },
+          "page-size": {
+            "type": "integer",
+            "description": "page_size",
+            "format": "int32",
+            "example": 1
+          },
+          "page-count": {
+            "type": "integer",
+            "description": "page_count",
+            "format": "int32",
+            "example": 8000
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/dane-przekroje-zmienna"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "id-rok": {
+            "type": "integer",
+            "description": "id_rok",
+            "format": "int32",
+            "example": 2004
+          }
+        },
+        "additionalProperties": false
+      },
+      "data-page": {
+        "type": "object",
+        "properties": {
+          "page-number": {
+            "type": "integer",
+            "description": "page_Number",
+            "format": "int32",
+            "nullable": true,
+            "example": 1
+          },
+          "page-size": {
+            "type": "integer",
+            "description": "page_Size",
+            "format": "int32",
+            "nullable": true,
+            "example": 1
+          },
+          "page-count": {
+            "type": "integer",
+            "description": "page_Count",
+            "format": "int32",
+            "nullable": true,
+            "example": 50
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/data"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "flaga": {
+        "type": "object",
+        "properties": {
+          "id-flaga": {
+            "type": "integer",
+            "description": "id_flaga",
+            "format": "int32",
+            "example": 1
+          },
+          "oznaczenie": {
+            "type": "string",
+            "description": "oznaczenie",
+            "example": "ps"
+          },
+          "nazwa": {
+            "type": "string",
+            "description": "nazwa",
+            "example": "Przerwa w szeregu danych"
+          }
+        },
+        "additionalProperties": false
+      },
+      "flaga-pages": {
+        "type": "object",
+        "properties": {
+          "page-number": {
+            "type": "integer",
+            "description": "page_Number",
+            "format": "int32",
+            "nullable": true,
+            "example": 1
+          },
+          "page-size": {
+            "type": "integer",
+            "description": "page_Size",
+            "format": "int32",
+            "nullable": true,
+            "example": 1
+          },
+          "page-count": {
+            "type": "integer",
+            "description": "page_Count",
+            "format": "int32",
+            "nullable": true,
+            "example": 50
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/flaga"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "jednostki": {
+        "type": "object",
+        "properties": {
+          "id-jednostka": {
+            "type": "integer",
+            "description": "id_jednostka",
+            "format": "int64",
+            "example": 593
+          },
+          "nazwa-jednostki": {
+            "type": "string",
+            "description": "nazwa_jednostki",
+            "example": "GUS - Departament Badań Demograficznych"
+          }
+        },
+        "additionalProperties": false
+      },
+      "metryczka": {
+        "type": "object",
+        "properties": {
+          "id-zmienna": {
+            "type": "integer",
+            "description": "id_zmienna",
+            "format": "int64",
+            "example": 581
+          },
+          "nazwa": {
+            "type": "string",
+            "description": "nazwa",
+            "example": "<p>\n\tLudność</p>\n"
+          },
+          "nazwa-skrocona": {
+            "type": "string",
+            "description": "nazwa_skrocona",
+            "example": "Ludność"
+          },
+          "tagi": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/tagi"
+            }
+          },
+          "pojecia": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/pojecia"
+            }
+          },
+          "wyjasnienia-metodologiczne": {
+            "$ref": "#/components/schemas/wyjasnienia-metodologiczne"
+          },
+          "notki": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/notki"
+            }
+          },
+          "przekroje": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/przekroje"
+            }
+          },
+          "czestotliwosci": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/czestotliwosci"
+            },
+            "description": "szereg_czasowy"
+          },
+          "zestawy": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/zestawy"
+            }
+          },
+          "badania": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/badania"
+            }
+          },
+          "akty-prawne": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/akty-prawne"
+            }
+          },
+          "jednostki": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/jednostki"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "notki": {
+        "type": "object",
+        "properties": {
+          "id-notka": {
+            "type": "integer",
+            "description": "id_notka",
+            "format": "int64",
+            "example": 1
+          },
+          "opis": {
+            "type": "string",
+            "description": "opis",
+            "example": "opis notki"
+          }
+        },
+        "additionalProperties": false
+      },
+      "obszar-1-1-0": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "id obszaru",
+            "format": "int64",
+            "example": 7
+          },
+          "nazwa": {
+            "type": "string",
+            "description": "Nazwa obszaru",
+            "example": "Wskaźniki cen podstawowych kategorii makroekonomicznych"
+          },
+          "id-nadrzedny-element": {
+            "type": "integer",
+            "description": "id nadrzednego obszaru",
+            "format": "int64",
+            "example": 1
+          },
+          "id-poziom": {
+            "type": "integer",
+            "description": "id poziomu obszaru",
+            "format": "int64",
+            "example": 1
+          },
+          "nazwa-poziom": {
+            "type": "string",
+            "description": "nazwa poziomu",
+            "example": "1"
+          },
+          "czy-zmienne": {
+            "type": "boolean",
+            "description": "wartość bit czy zmienna",
+            "example": 1
+          }
+        },
+        "additionalProperties": false
+      },
+      "okres": {
+        "type": "object",
+        "properties": {
+          "id-okres": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "symbol": {
+            "type": "string",
+            "description": "symbol",
+            "example": "I"
+          },
+          "opis": {
+            "type": "string",
+            "description": "opis",
+            "example": "miesiąc - dane miesięczne - styczeń roku referencyjnego"
+          },
+          "id-czestotliwosc": {
+            "type": "integer",
+            "description": "id_czestotliwosc",
+            "format": "int32",
+            "example": 3
+          },
+          "nazwa-czestotliwosc": {
+            "type": "string",
+            "description": "nazwa_czestotliwosc",
+            "example": "Miesiąc"
+          },
+          "id-typ": {
+            "type": "integer",
+            "description": "id_typ",
+            "format": "int32",
+            "example": 1
+          },
+          "nazwa-typ": {
+            "type": "string",
+            "description": "nazwa_typ",
+            "example": "dane miesięczne"
+          }
+        },
+        "additionalProperties": false
+      },
+      "okres-page": {
+        "type": "object",
+        "properties": {
+          "page-number": {
+            "type": "integer",
+            "description": "page_Number",
+            "format": "int32",
+            "nullable": true,
+            "example": 1
+          },
+          "page-size": {
+            "type": "integer",
+            "description": "page_Size",
+            "format": "int32",
+            "nullable": true,
+            "example": 1
+          },
+          "page-count": {
+            "type": "integer",
+            "description": "page_Count",
+            "format": "int32",
+            "nullable": true,
+            "example": 50
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/okres"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "pojecia": {
+        "type": "object",
+        "properties": {
+          "id-pojecie": {
+            "type": "integer",
+            "description": "id_pojecie",
+            "format": "int64",
+            "example": 3917
+          },
+          "nazwa-pojecie": {
+            "type": "string",
+            "description": "nazwa_pojecie",
+            "example": "<p>\n\tLudność</p>\n"
+          },
+          "definicja": {
+            "type": "string",
+            "description": "definicja",
+            "example": "<p>\n\tOgół osób (ogółem lub według określonych cech) zamieszkałych na stałe w danej jednostce administracyjnej i rzeczywiście tam przebywających oraz osób przebywających czasowo ponad 3 miesiące w tej jednostce, których stałym miejscem zamieszkania jest inna gmina w kraju.</p>\n"
+          },
+          "uwagi": {
+            "type": "string",
+            "description": "uwagi",
+            "example": "<p>\n\tLudność jest jedną z dwóch kategorii zamieszkania obok rezydentów opracowywaną przez GUS.</p>\n"
+          },
+          "data-poczatku-pojecie": {
+            "type": "string",
+            "description": "data_poczatek",
+            "example": "<p>\n\tData początku obowiązywania</p>\n"
+          },
+          "data-konca-pojecie": {
+            "type": "string",
+            "description": "data_koniec",
+            "example": "<p>\n\tData końca obowiązywania</p>\n"
+          }
+        },
+        "additionalProperties": false
+      },
+      "przekroje": {
+        "type": "object",
+        "properties": {
+          "id-przekroj": {
+            "type": "integer",
+            "description": "id_przekroj",
+            "format": "int64",
+            "example": 50
+          },
+          "nazwa-przekroj": {
+            "type": "string",
+            "description": "nazwa_przekroj",
+            "example": "Polska, województwa, powiaty; Charakter miejscowości; Płeć; Wiek - pojedyncze roczniki"
+          },
+          "szereg-czasowy": {
+            "type": "string",
+            "description": "szereg_czasowy",
+            "example": "2010 - 2020"
+          },
+          "id-czestotliwosc": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "nazwa-czestotliwosc": {
+            "type": "string",
+            "description": "nazwa_czestotliwosc",
+            "example": "Rok"
+          },
+          "aktualizacja-ostatnia": {
+            "type": "string",
+            "description": "aktualizacja_ostatnia",
+            "example": "2020-07-22"
+          },
+          "aktualizacja-kolejna": {
+            "type": "string",
+            "description": "aktualizacja_kolejna",
+            "example": "2021-12-31"
+          }
+        },
+        "additionalProperties": false
+      },
+      "sposob-prezentacji-miara-1.1.0": {
+        "type": "object",
+        "properties": {
+          "id-sposob-prezentacji-miara": {
+            "type": "integer",
+            "description": "id_sposob_prezentacji_miara",
+            "format": "int32",
+            "example": 1
+          },
+          "nazwa": {
+            "type": "string",
+            "description": "nazwa",
+            "example": "2015=100"
+          },
+          "nazwa-sposob-prezentacji": {
+            "type": "string",
+            "description": "nazwa_sposob_prezentacji",
+            "example": "2015=100; szereg niewyrównany; nie dotyczy"
+          },
+          "id-jednostka-miary": {
+            "type": "integer",
+            "description": "id_jednostka_miary",
+            "format": "int32",
+            "example": 412
+          },
+          "oznaczenie-jednostki": {
+            "type": "string",
+            "description": "oznaczenie_jednostki",
+            "example": "bezwymiarowy"
+          },
+          "nazwa-jednostki": {
+            "type": "string",
+            "description": "nazwa_jednostki",
+            "example": "<P>bezwymiarowy</P>"
+          }
+        },
+        "additionalProperties": false
+      },
+      "sposob-prezentacji-miara-page-1.1.0": {
+        "type": "object",
+        "properties": {
+          "page-number": {
+            "type": "integer",
+            "description": "page_Number",
+            "format": "int32",
+            "nullable": true,
+            "example": 1
+          },
+          "page-size": {
+            "type": "integer",
+            "description": "page_Size",
+            "format": "int32",
+            "nullable": true,
+            "example": 1
+          },
+          "page-count": {
+            "type": "integer",
+            "description": "page_Count",
+            "format": "int32",
+            "nullable": true,
+            "example": 50
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/sposob-prezentacji-miara-1.1.0"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "tagi": {
+        "type": "object",
+        "properties": {
+          "id-tag": {
+            "type": "integer",
+            "description": "id_tag",
+            "format": "int64",
+            "example": 360
+          },
+          "nazwa-tag": {
+            "type": "string",
+            "description": "nazwa_tag",
+            "example": "mieszkańcy"
+          }
+        },
+        "additionalProperties": false
+      },
+      "tajnosc": {
+        "type": "object",
+        "properties": {
+          "id-tajnosci": {
+            "type": "integer",
+            "description": "id_tajnosci",
+            "format": "int32",
+            "example": 43
+          },
+          "oznaczenie": {
+            "type": "string",
+            "description": "oznaczenie",
+            "example": "nd"
+          },
+          "nazwa": {
+            "type": "string",
+            "description": "nazwa",
+            "example": "Dane jawne"
+          }
+        },
+        "additionalProperties": false
+      },
+      "tajnosc-page": {
+        "type": "object",
+        "properties": {
+          "page-number": {
+            "type": "integer",
+            "description": "page_Number",
+            "format": "int32",
+            "nullable": true,
+            "example": 1
+          },
+          "page-size": {
+            "type": "integer",
+            "description": "page_Size",
+            "format": "int32",
+            "nullable": true,
+            "example": 1
+          },
+          "page-count": {
+            "type": "integer",
+            "description": "page_Count",
+            "format": "int32",
+            "nullable": true,
+            "example": 50
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/tajnosc"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "version-1-2-0": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "string",
+            "description": "version",
+            "nullable": true,
+            "example": "1.2.0"
+          },
+          "release-date": {
+            "type": "string",
+            "description": "release_date",
+            "nullable": true,
+            "example": "2025-01-23"
+          },
+          "available-versions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/available-versions"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "wyjasnienia-metodologiczne": {
+        "type": "object",
+        "properties": {
+          "wyjasnienia-metodologiczne-tresc": {
+            "type": "string",
+            "description": "wyjasnienia_metodologiczne"
+          },
+          "notki": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/notki"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "wymiary-pozycje-przekroj-1-2-0": {
+        "type": "object",
+        "properties": {
+          "id-przekroj": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "id-wymiar": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "nazwa-wymiar": {
+            "type": "string"
+          },
+          "id-pozycja": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "nazwa-pozycja": {
+            "type": "string"
+          },
+          "symbol": {
+            "type": "string",
+            "nullable": true
+          },
+          "data-poczatku": {
+            "type": "string",
+            "nullable": true
+          },
+          "data-konca": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "zestawy": {
+        "type": "object",
+        "properties": {
+          "id-zestaw": {
+            "type": "integer",
+            "description": "id_zestaw",
+            "format": "int64",
+            "example": 680
+          },
+          "symbol-zestaw": {
+            "type": "string",
+            "description": "symbol_zestaw",
+            "example": "MC PESEL 02"
+          },
+          "nazwa-zestaw": {
+            "type": "string",
+            "description": "nazwa_zestaw",
+            "example": "dane o liczbie i cechach osób zmieniających miejsce pobytu stałego w kraju"
+          },
+          "id-gestor": {
+            "type": "integer",
+            "description": "id_gestor",
+            "format": "int64",
+            "example": 186
+          },
+          "nazwa-gestor": {
+            "type": "string",
+            "description": "nazwa_gestor",
+            "example": "Kancelaria Prezesa Rady Ministrów"
+          }
+        },
+        "additionalProperties": false
+      },
+      "zmienna-obszar": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "id",
+            "format": "int64",
+            "example": 16
+          },
+          "nazwa": {
+            "type": "string",
+            "description": "nazwa",
+            "example": "Urodzenia i zgony"
+          },
+          "id-zmienna": {
+            "type": "integer",
+            "description": "id_zmienna",
+            "format": "int32",
+            "example": 571
+          },
+          "nazwa-zmienna": {
+            "type": "string",
+            "description": "nazwa_zmienna",
+            "example": "<p>\n\tUrodzenia żywe</p>\n"
+          }
+        },
+        "additionalProperties": false
+      },
+      "zmiennaprzekrojokres": {
+        "type": "object",
+        "properties": {
+          "id-zmienna": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "nazwa-zmienna": {
+            "type": "string"
+          },
+          "id-przekroj": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "nazwa-przekroj": {
+            "type": "string"
+          },
+          "id-okres": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
+      "zmienne-przekroje-okresy-page": {
+        "type": "object",
+        "properties": {
+          "page-number": {
+            "type": "integer",
+            "description": "page_number",
+            "format": "int32",
+            "example": 1
+          },
+          "page-size": {
+            "type": "integer",
+            "description": "page_size",
+            "format": "int32",
+            "example": 1
+          },
+          "page-count": {
+            "type": "integer",
+            "description": "page_count",
+            "format": "int32",
+            "example": 8000
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/zmiennaprzekrojokres"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "securitySchemes": {
+      "ApiKeyAuth": {
+        "type": "apiKey",
+        "name": "X-ClientId",
+        "in": "header"
+      }
+    }
+  },
+  "servers": [
+    {
+      "url": "https://api-dbw.stat.gov.pl"
+    }
+  ]
+}

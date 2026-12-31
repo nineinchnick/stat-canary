@@ -1,0 +1,16 @@
+{
+  "name": "stat-canary-web",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "clean": "rm -rf dist src/.observablehq/cache",
+    "build": "observable build",
+    "dev": "observable preview"
+  },
+  "dependencies": {
+    "@observablehq/framework": "^1.13.4"
+  }
+}

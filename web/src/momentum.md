@@ -1,0 +1,158 @@
+---
+title: Inflections & Real Economy
+---
+
+```js
+import {crossoverChart, trendChart} from "./components/charts.js";
+import {formatChange, formatNumber, formatPeriod, formatValue, isNumber, latestBy, unitName, withDates} from "./components/format.js";
+import {countryName, sourceName} from "./components/theme.js";
+import {chartData, dataTable, provenance, signalBadge} from "./components/ui.js";
+```
+
+```js
+const meta = FileAttachment("data/meta.json").json();
+const momentum = FileAttachment("data/momentum.json").json().then(withDates);
+```
+
+# Turning points before the annual rate shows them
+
+<p class="standfirst">A year-on-year rate adds up twelve months of change, so it turns late. The 3-month annualized rate reacts faster. When it crosses the annual rate, momentum has changed direction.</p>
+
+${provenance(meta)}
+
+## Momentum crossover
+
+```js
+const seriesNames = new Map(momentum.map((row) => [row.series_id, `${row.indicator_name}${row.country_code === "POL" ? "" : `, ${countryName(row.country_code)}`}`]));
+const seriesInput = Inputs.select([...seriesNames.keys()], {label: "Indicator", format: (id) => seriesNames.get(id)});
+const windowInput = Inputs.radio(new Map([["2 years", 24], ["3 years", 36], ["All", null]]), {label: "Window", value: null});
+const seriesId = Generators.input(seriesInput);
+const monthsShown = Generators.input(windowInput);
+```
+
+<div class="filters">${seriesInput}${windowInput}</div>
+
+```js
+const fullSeries = d3.sort(momentum.filter((row) => row.series_id === seriesId), (row) => row.date);
+const shown = monthsShown === null ? fullSeries : fullSeries.slice(-monthsShown);
+const current = fullSeries.at(-1);
+const levels = shown.flatMap((row) => [{...row, kind: "Published", level: row.value}, {...row, kind: "Seasonally adjusted", level: row.sa_value}]);
+```
+
+<div class="card">
+  <h2>${seriesNames.get(seriesId) ?? "Momentum"} ${current ? signalBadge(current.inflection_signal) : ""}</h2>
+  <h3>${current ? `${formatPeriod(current.date)}: 3-month annualized ${formatChange(current.saar_3m)}, 12-month ${formatChange(current.yoy_12m)}, spread ${formatChange(current.spread_3m_vs_12m, "pp")}. Circles mark crossovers.` : "No series loaded yet."}</h3>
+  ${resize((width) => crossoverChart(shown, {width}))}
+</div>
+
+<div class="card">
+  <h2>The level behind the rates</h2>
+  <h3>${current ? unitName(current.unit) || "Count" : ""}</h3>
+  ${resize((width) => trendChart(levels, {
+    width,
+    height: 260,
+    y: "level",
+    series: (row) => row.kind,
+    color: (kind) => (kind === "Published" ? "var(--context)" : "var(--canary)"),
+    isFocus: (kind) => kind !== "Published",
+    formatY: (value, row) => formatValue(value, row.unit)
+  }))}
+  ${chartData(shown, {
+    columns: ["period_date", "value", "sa_value", "saar_3m", "yoy_12m", "spread_3m_vs_12m", "inflection_signal"],
+    header: {period_date: "Period", value: "Published", sa_value: "Seasonally adjusted", saar_3m: "3M SAAR", yoy_12m: "12M YoY", spread_3m_vs_12m: "Spread", inflection_signal: "Signal"},
+    format: {
+      period_date: (value, i, rows) => formatPeriod(rows[i].date),
+      value: (value) => formatNumber(value),
+      sa_value: (value) => formatNumber(value),
+      saar_3m: (value) => formatChange(value),
+      yoy_12m: (value) => formatChange(value),
+      spread_3m_vs_12m: (value) => formatChange(value, "pp"),
+      inflection_signal: signalBadge
+    },
+    filename: "stat-canary-momentum"
+  })}
+</div>
+
+The annualized rate is noisy. Treat one crossover as a prompt to look, and two or three months on the same side as a signal. A strike, a holiday shift, or a revision can produce a single crossing.
+
+## Signal board
+
+```js
+const latestSignals = d3.sort([...latestBy(momentum, (row) => row.series_id).values()], (row) => -Math.abs(row.spread_3m_vs_12m ?? 0))
+  .map((row) => ({...row, series_name: seriesNames.get(row.series_id), source: sourceName(row.source_api)}));
+const boardInput = Inputs.search(latestSignals, {label: "Search signals", placeholder: "Indicator, signal, source"});
+const boardRows = Generators.input(boardInput);
+```
+
+<div class="filters">${boardInput}</div>
+
+<div class="card">
+  <h2>Every series, latest month</h2>
+  <h3>Largest gap between short-term and annual momentum first. Click a header to sort.</h3>
+  ${dataTable(boardRows, {
+    columns: ["series_name", "inflection_signal", "period_date", "saar_3m", "yoy_12m", "spread_3m_vs_12m", "value", "source"],
+    header: {series_name: "Indicator", inflection_signal: "Signal", period_date: "Period", saar_3m: "3M SAAR", yoy_12m: "12M YoY", spread_3m_vs_12m: "Spread", value: "Latest", source: "Source"},
+    format: {
+      inflection_signal: signalBadge,
+      period_date: (value, i, rows) => formatPeriod(rows[i].date),
+      saar_3m: (value) => formatChange(value),
+      yoy_12m: (value) => formatChange(value),
+      spread_3m_vs_12m: (value) => formatChange(value, "pp"),
+      value: (value, i, rows) => formatValue(value, rows[i].unit)
+    }
+  })}
+</div>
+
+## Trucks, ports, and factories
+
+TranStat publishes experimental statistics from toll and vessel-tracking systems. Goods move before output and sales are reported, so freight can lead industrial production.
+
+```js
+const isIndustrialProduction = (row) => /ind.*prod|sold_prod/i.test(row.indicator_code) || /industrial production/i.test(row.indicator_name);
+const realEconomy = momentum.filter((row) => row.source_api === "transtat" || isIndustrialProduction(row));
+const realPalette = ["var(--canary)", "var(--blue)", "var(--aqua)"];
+const realSeries = [...new Set(d3.sort(realEconomy, (row) => (row.source_api === "transtat" ? 0 : 1)).map((row) => row.series_id))];
+const realColors = new Map(realSeries.map((id, i) => [id, realPalette[i] ?? "var(--context)"]));
+const realInput = Inputs.checkbox(realSeries, {label: "Series", value: realSeries.slice(0, 3), format: (id) => seriesNames.get(id)});
+const realSelection = Generators.input(realInput);
+```
+
+<div class="filters">${realInput}</div>
+
+```js
+const adjusted = (row) => row.sa_value ?? row.value;
+const realRows = realEconomy.filter((row) => realSelection.includes(row.series_id) && isNumber(adjusted(row)));
+const commonStart = d3.max(d3.rollup(realRows, (rows) => d3.min(rows, (row) => row.date), (row) => row.series_id).values());
+const indexed = d3.groups(d3.sort(realRows.filter((row) => row.date >= commonStart), (row) => row.date), (row) => row.series_id)
+  .flatMap(([, rows]) => {
+    const base = d3.mean(rows.slice(0, 12), adjusted);
+    return rows.map((row) => ({...row, index: (adjusted(row) / base) * 100}));
+  });
+```
+
+<div class="card">
+  <h2>Physical activity, indexed</h2>
+  <h3>Seasonally adjusted, first 12 common months = 100${commonStart ? `, starting ${formatPeriod(commonStart)}` : ""}</h3>
+  ${resize((width) => trendChart(indexed, {
+    width,
+    height: 380,
+    y: "index",
+    series: (row) => row.series_id,
+    name: (id) => (seriesNames.get(id).length > 34 ? `${seriesNames.get(id).slice(0, 32).trimEnd()}...` : seriesNames.get(id)),
+    color: (id) => realColors.get(id),
+    reference: {value: 100, label: ""},
+    channels: {"12M YoY": (row) => formatChange(row.yoy_12m)}
+  }))}
+  ${chartData(indexed, {
+    columns: ["indicator_name", "period_date", "value", "index", "saar_3m", "yoy_12m"],
+    header: {indicator_name: "Series", period_date: "Period", value: "Published", index: "Index", saar_3m: "3M SAAR", yoy_12m: "12M YoY"},
+    format: {
+      period_date: (value, i, rows) => formatPeriod(rows[i].date),
+      value: (value, i, rows) => formatValue(value, rows[i].unit),
+      index: (value) => formatNumber(value),
+      saar_3m: (value) => formatChange(value),
+      yoy_12m: (value) => formatChange(value)
+    },
+    filename: "stat-canary-real-economy"
+  })}
+</div>

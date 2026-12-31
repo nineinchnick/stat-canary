@@ -1,0 +1,339 @@
+{
+  "servers": [
+    {
+      "url": "https://api-dbw.stat.gov.pl"
+    }
+  ],
+  "paths": {
+    "/api/area/area-area": {
+      "get": {
+        "security": [
+          {
+            "ApiKeyAuth": []
+          },
+          {}
+        ]
+      }
+    },
+    "/api/area/area-variable": {
+      "get": {
+        "security": [
+          {
+            "ApiKeyAuth": []
+          },
+          {}
+        ]
+      }
+    },
+    "/api/dictionaries/date-dictionary": {
+      "get": {
+        "security": [
+          {
+            "ApiKeyAuth": []
+          },
+          {}
+        ],
+        "x-trino": {
+          "resultsPath": "data",
+          "parameterDefaults": {
+            "page-size": 5000
+          },
+          "pageParam": "page",
+          "limitParam": "page-size",
+          "totalPagesPath": "page-count"
+        }
+      }
+    },
+    "/api/dictionaries/periods-dictionary": {
+      "get": {
+        "security": [
+          {
+            "ApiKeyAuth": []
+          },
+          {}
+        ],
+        "x-trino": {
+          "resultsPath": "data",
+          "parameterDefaults": {
+            "page-size": 5000
+          },
+          "pageParam": "page",
+          "limitParam": "page-size",
+          "totalPagesPath": "page-count"
+        }
+      }
+    },
+    "/api/dictionaries/way-of-presentation": {
+      "get": {
+        "security": [
+          {
+            "ApiKeyAuth": []
+          },
+          {}
+        ],
+        "x-trino": {
+          "resultsPath": "data",
+          "parameterDefaults": {
+            "page-size": 5000
+          },
+          "pageParam": "page",
+          "limitParam": "page-size",
+          "totalPagesPath": "page-count"
+        }
+      }
+    },
+    "/api/dictionaries/no-value-dictionary": {
+      "get": {
+        "security": [
+          {
+            "ApiKeyAuth": []
+          },
+          {}
+        ],
+        "x-trino": {
+          "resultsPath": "data",
+          "parameterDefaults": {
+            "page-size": 5000
+          },
+          "pageParam": "page",
+          "limitParam": "page-size",
+          "totalPagesPath": "page-count"
+        }
+      }
+    },
+    "/api/dictionaries/confidentionality-dictionary": {
+      "get": {
+        "security": [
+          {
+            "ApiKeyAuth": []
+          },
+          {}
+        ],
+        "x-trino": {
+          "resultsPath": "data",
+          "parameterDefaults": {
+            "page-size": 5000
+          },
+          "pageParam": "page",
+          "limitParam": "page-size",
+          "totalPagesPath": "page-count"
+        }
+      }
+    },
+    "/api/dictionaries/flag-dictionary": {
+      "get": {
+        "security": [
+          {
+            "ApiKeyAuth": []
+          },
+          {}
+        ],
+        "x-trino": {
+          "resultsPath": "data",
+          "parameterDefaults": {
+            "page-size": 5000
+          },
+          "pageParam": "page",
+          "limitParam": "page-size",
+          "totalPagesPath": "page-count"
+        }
+      }
+    },
+    "/api/variable/variable-section-periods": {
+      "get": {
+        "security": [
+          {
+            "ApiKeyAuth": []
+          },
+          {}
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": null,
+                  "items": null,
+                  "$ref": "#/components/schemas/zmienne-przekroje-okresy-page"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "ile-na-stronie",
+            "in": "query",
+            "description": "Data page size, maximum value 5000.",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 50
+            },
+            "example": 50
+          },
+          {
+            "name": "numer-strony",
+            "in": "query",
+            "description": "Data page number.",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 0
+            },
+            "example": 0,
+            "required": true
+          },
+          {
+            "name": "lang",
+            "in": "query",
+            "description": "Language selection, available values \"pl\" and \"en\".",
+            "schema": {
+              "type": "string",
+              "default": "pl"
+            }
+          }
+        ],
+        "x-trino": {
+          "resultsPath": "data",
+          "parameterDefaults": {
+            "ile-na-stronie": 5000
+          }
+        }
+      }
+    },
+    "/api/variable/variable-section-position": {
+      "get": {
+        "security": [
+          {
+            "ApiKeyAuth": []
+          },
+          {}
+        ]
+      }
+    },
+    "/api/variable/variable-data-section": {
+      "get": {
+        "security": [
+          {
+            "ApiKeyAuth": []
+          },
+          {}
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": null,
+                  "items": null,
+                  "$ref": "#/components/schemas/dane-przekroje-zmienna-page"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id-zmienna",
+            "in": "query",
+            "description": "section id",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "example": 581
+          },
+          {
+            "name": "id-przekroj",
+            "in": "query",
+            "description": "cross-section id",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "example": 50
+          },
+          {
+            "name": "id-rok",
+            "in": "query",
+            "description": "year id",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "example": 2019
+          },
+          {
+            "name": "id-okres",
+            "in": "query",
+            "description": "peroid id",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "example": 282
+          },
+          {
+            "name": "ile-na-stronie",
+            "in": "query",
+            "description": "Data page size, maximum value 5000.",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 50
+            },
+            "example": 50
+          },
+          {
+            "name": "numer-strony",
+            "in": "query",
+            "description": "Data page number.",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 0
+            },
+            "example": 0,
+            "required": true
+          },
+          {
+            "name": "lang",
+            "in": "query",
+            "description": "Language selection, available values \"pl\" and \"en\".",
+            "schema": {
+              "type": "string",
+              "default": "pl"
+            }
+          }
+        ],
+        "x-trino": {
+          "resultsPath": "data",
+          "parameterDefaults": {
+            "ile-na-stronie": 5000
+          }
+        }
+      }
+    },
+    "/api/variable/variable-meta": {
+      "get": {
+        "security": [
+          {
+            "ApiKeyAuth": []
+          },
+          {}
+        ]
+      }
+    },
+    "/api/version": {
+      "get": {
+        "security": [
+          {
+            "ApiKeyAuth": []
+          },
+          {}
+        ]
+      }
+    }
+  }
+}

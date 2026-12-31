@@ -1,0 +1,13 @@
+{
+  "servers": [
+    {
+      "url": "https://api-transtat.stat.gov.pl"
+    }
+  ],
+  "security": [
+    {
+      "ApiKey": []
+    },
+    {}
+  ]
+}

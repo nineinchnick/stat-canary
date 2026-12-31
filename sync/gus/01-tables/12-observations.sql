@@ -1,0 +1,23 @@
+CREATE TABLE IF NOT EXISTS lakehouse.canary.observations (
+    series_id              varchar,
+    source_api             varchar,
+    country_code           varchar,
+    country_name           varchar,
+    domain                 varchar,
+    indicator_code         varchar,
+    indicator_name         varchar,
+    classification_version varchar,
+    sector_code            varchar,
+    sector_group           varchar,
+    sector_name            varchar,
+    region_code            varchar,
+    region_level           varchar,
+    region_name            varchar,
+    frequency              varchar,
+    period_date            date,
+    value                  double,
+    unit                   varchar,
+    is_rate_or_pct         boolean,
+    higher_is_better       boolean,
+    ingested_at            timestamp(6)
+);
