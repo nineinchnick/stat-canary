@@ -21,7 +21,7 @@ ${provenance(meta)}
 <ol>
   <li><strong>Section letters changed meaning in 2026.</strong> Never compare NACE section J, K, L, M, or N across the change without the mapping below.</li>
   <li><strong>GUS sends suppressed values as zero.</strong> The sync stores them as <code>NULL</code>, so a gap in a chart can mean confidentiality, not missing work.</li>
-  <li><strong>A z-score is not a cause.</strong> It says that a series left its 2019-2024 range. That baseline includes the pandemic and the 2022-2023 inflation surge, so its spread is wide and real shifts can stay below the threshold.</li>
+  <li><strong>A robust z-score is not a cause.</strong> It measures how far a series moved from its trimmed pre-COVID + 2024 median using scaled MAD, which removes 2020-2023 distortion when history reaches back to 2015. Newer series fall back to their full available pre-2025 median/MAD.</li>
 </ol>
 
 ## Architecture
@@ -42,10 +42,10 @@ The store uses `MERGE` because GUS revises published values. A revision updates 
 | Signal              | Definition                                                                                          |
 | ------------------- | --------------------------------------------------------------------------------------------------- |
 | YoY                 | Percent change on the same period a year earlier. Rates and shares use percentage points.           |
-| Z-score             | Latest YoY minus its 2019-2024 mean, divided by the 2019-2024 standard deviation.                    |
-| Watch               | Z-score of at least 1.5 in either direction.                                                        |
-| Breakout            | Z-score of at least 2 in either direction.                                                          |
-| Flagged             | How many of the last three periods passed the watch threshold, in either direction.                 |
+| Z-score             | Latest metric minus baseline median, divided by scaled MAD (`1.4826 * MAD`, floored at `0.15 pp` / `0.5%`). Baseline trims out 2020-2023 shocks when 2015-2019 + 2024 has at least 12 periods. CPI and GDP YoY rates are scored on their level rather than second-differenced. |
+| Watch               | Robust z-score of at least 1.5 in either direction.                                                 |
+| Breakout            | Robust z-score of at least 2.0 in either direction.                                                 |
+| Flagged             | How many of the last three periods passed the watch threshold in the same direction as the latest reading. |
 | YoY vs 6 periods ago | Latest YoY minus the YoY six periods earlier. Quarterly series count quarters.                     |
 | 3M SAAR             | Seasonally adjusted 3-month average against the previous 3-month average, raised to an annual rate. Rates use pp x 4. |
 | Spread              | 3M SAAR minus 12M YoY. Positive means acceleration, and negative means deceleration.                |

@@ -16,7 +16,7 @@ USING (
           AND age = ARRAY['TOTAL', 'Y_LT25']
           AND sex = 'T'
           AND unit = 'PC_ACT'
-          AND since_time_period = '2019-01'
+          AND since_time_period = '2014-01'
     ),
     unpacked AS (
         SELECT

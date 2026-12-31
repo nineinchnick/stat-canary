@@ -75,7 +75,7 @@ const changeFormat = (value, i, rows) => formatChange(value, changeUnit(rows[i].
 
 <div class="card">
   <h2>Distance from normal</h2>
-  <h3>Latest change in a year, compared with the same series's historical baseline, in standard deviations. ${selected.length > chartLimit ? `The ${charted.length} largest deviations of ${selected.length} series.` : `${charted.length} scored series.`}</h3>
+  <h3>Latest reading compared with each series's trimmed median/MAD baseline (2015-2019 + 2024, excluding 2020-2023 shocks where history allows). ${selected.length > chartLimit ? `The ${charted.length} largest deviations of ${selected.length} series.` : `${charted.length} scored series.`}</h3>
   <p class="reading"><strong>How to read this chart.</strong> Each dot is one series, and 0 is its usual pace. Inside the shaded band (-1.5 to +1.5), the change is ordinary. Past a dashed line (-2 or +2), it is a breakout. Stale series (&gt;6 months behind) and short-history series without a baseline are hidden by default; toggle them in the filter bar above.</p>
   ${example ? html`<p class="reading"><strong>Example.</strong> ${example}</p>` : ""}
   <div class="chart">${resize((width) => zScoreChart(charted, {width, name: (row) => row.label}))}</div>

@@ -10,7 +10,7 @@ USING (
         FROM oecd.default.data
         WHERE dataflow = 'OECD.SDD.TPS,DSD_PRICES@DF_PRICES_ALL,1.0'
           AND series_key = 'POL+USA+CAN+GBR+DEU+CHN+JPN+OECD.M.N.CPI.PA._T.N.GY'
-          AND start_period = '2019-01'
+          AND start_period = '2014-01'
           AND dimension_at_observation = 'AllDimensions'
           AND format = 'jsondata'
     ),
