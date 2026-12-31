@@ -11,7 +11,9 @@ const countries = new Map([
   ["G20", {name: "G20", color: "var(--benchmark)"}],
   ["FRA", {name: "France", color: "var(--context)"}],
   ["CZE", {name: "Czechia", color: "var(--context)"}],
-  ["SWE", {name: "Sweden", color: "var(--context)"}]
+  ["SWE", {name: "Sweden", color: "var(--context)"}],
+  ["DNK", {name: "Denmark", color: "var(--context)"}],
+  ["NLD", {name: "Netherlands", color: "var(--context)"}]
 ]);
 
 const domains = new Map([
@@ -21,7 +23,9 @@ const domains = new Map([
   ["industry", "Industry"],
   ["transport", "Transport"],
   ["macro", "Macro"],
-  ["ai", "AI"]
+  ["ai", "AI"],
+  ["business_demography", "Business demography"],
+  ["services", "Services"]
 ]);
 
 const sources = new Map([

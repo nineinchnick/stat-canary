@@ -58,4 +58,41 @@ SELECT
 FROM lakehouse.canary.raw_sdmx
 WHERE indicator_code = 'ai_adoption'
   AND value IS NOT NULL
+
+UNION ALL
+
+SELECT
+    'eu_ai_depth' AS scope,
+    country_code AS entity_code,
+    country_name AS entity_name,
+    year(period_date) AS year,
+    round(value, 2) AS ai_pct,
+    CASE indicator_code
+        WHEN 'ai_adoption_r21' THEN 'Any AI (NACE 2.1)'
+        WHEN 'ai_depth_ge2' THEN '2+ AI technologies'
+        WHEN 'ai_depth_ge3' THEN '3+ AI technologies'
+        ELSE indicator_name
+    END AS ai_type,
+    'eurostat' AS source_api
+FROM lakehouse.canary.raw_sdmx
+WHERE dataset_code = 'isoc_e_aits'
+  AND value IS NOT NULL
+
+UNION ALL
+
+SELECT
+    'eu_genai_users' AS scope,
+    country_code AS entity_code,
+    country_name AS entity_name,
+    year(period_date) AS year,
+    round(value, 2) AS ai_pct,
+    CASE indicator_code
+        WHEN 'genai_users_total' THEN 'GenAI users (all individuals)'
+        WHEN 'genai_users_work' THEN 'GenAI users (at work)'
+        ELSE indicator_name
+    END AS ai_type,
+    'eurostat' AS source_api
+FROM lakehouse.canary.raw_sdmx
+WHERE dataset_code = 'isoc_ai_iaiu'
+  AND value IS NOT NULL
 ORDER BY scope, year DESC, ai_pct DESC

@@ -20,7 +20,12 @@ WITH base AS (
         obs_status
     FROM lakehouse.canary.observations
     WHERE region_level = 'country'
-      AND indicator_code IN ('avg_gross_wage', 'employment', 'vacancies', 'vacancy_rate')
+      AND indicator_code IN (
+          'avg_gross_wage', 'employment', 'vacancies', 'vacancy_rate',
+          'nat_mean_wage', 'nat_median_wage', 'nat_employment',
+          'lfs_emp_nace2d', 'firm_registrations', 'firm_bankruptcies',
+          'services_prod', 'services_turnover'
+      )
       AND value IS NOT NULL
 )
 SELECT

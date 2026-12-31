@@ -10,7 +10,7 @@ USING (
         FROM eurostat.default.data
         WHERE dataset = 'sts_inpr_m'
           AND geo = ARRAY['PL', 'DE', 'FR', 'CZ', 'SE', 'EU27_2020']
-          AND indic_bt = 'PRD'
+          AND indic_bt = ARRAY['PRD']
           AND nace_r2 = ARRAY['B-D']
           AND s_adj = 'SCA'
           AND unit = 'I21'

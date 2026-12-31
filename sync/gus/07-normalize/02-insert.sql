@@ -353,4 +353,72 @@ WHERE d.id_pozycja_1 = 33617
       (d.id_zmienna = 814 AND d.id_przekroj = 807 AND d.id_pozycja_2 = 6661769 AND d.id_sposob_prezentacji_miara = 359)
       OR (d.id_zmienna = 875 AND d.id_przekroj = 143 AND d.id_sposob_prezentacji_miara = 95)
       OR (d.id_zmienna = 508 AND d.id_przekroj = 143 AND d.id_sposob_prezentacji_miara = 94)
+  )
+
+UNION ALL
+
+-- 9. GUS DBW national-economy mean/median wages (1713/1714, sec 2729) and employment (1715, sec 2402) by NACE 2.1 division
+SELECT
+    'dbw:' || CASE d.id_zmienna
+        WHEN 1713 THEN 'nat_mean_wage'
+        WHEN 1714 THEN 'nat_median_wage'
+        WHEN 1715 THEN 'nat_employment'
+    END || ':POL:r21:' || CASE WHEN p2.symbol = 'OG486844' THEN 'TOTAL' ELSE p2.symbol END AS series_id,
+    'dbw' AS source_api,
+    'POL' AS country_code,
+    'Poland' AS country_name,
+    CASE WHEN d.id_zmienna = 1715 THEN 'labor_market' ELSE 'wages' END AS domain,
+    CASE d.id_zmienna
+        WHEN 1713 THEN 'nat_mean_wage'
+        WHEN 1714 THEN 'nat_median_wage'
+        WHEN 1715 THEN 'nat_employment'
+    END AS indicator_code,
+    CASE d.id_zmienna
+        WHEN 1713 THEN 'National Economy Mean Gross Wage (NACE 2.1)'
+        WHEN 1714 THEN 'National Economy Median Gross Wage (NACE 2.1)'
+        WHEN 1715 THEN 'National Economy Paid Employment (NACE 2.1)'
+    END AS indicator_name,
+    'NACE_2_1' AS classification_version,
+    CASE WHEN p2.symbol = 'OG486844' THEN 'TOTAL' ELSE p2.symbol END AS sector_code,
+    CASE
+        WHEN p2.symbol = 'OG486844' THEN 'total'
+        WHEN p2.symbol IN ('K', '62', '63', 'N', '69', '70', '73') THEN 'knowledge_ai'
+        WHEN p2.symbol IN ('C') THEN 'physical_industrial'
+        ELSE 'other'
+    END AS sector_group,
+    CASE p2.symbol
+        WHEN 'OG486844' THEN 'National Economy Total'
+        WHEN 'K' THEN 'IT & Telecoms (K)'
+        WHEN '62' THEN 'Computer Programming (62)'
+        WHEN '63' THEN 'Computing Infrastructure & Data (63)'
+        WHEN 'N' THEN 'Professional & Scientific (N)'
+        WHEN '69' THEN 'Legal & Accounting (69)'
+        WHEN '70' THEN 'Head Offices & Management Consultancy (70)'
+        WHEN '73' THEN 'Advertising & Market Research (73)'
+        WHEN 'C' THEN 'Manufacturing (C)'
+        ELSE p2.nazwa_pozycja
+    END AS sector_name,
+    'POL' AS region_code,
+    'country' AS region_level,
+    'Poland' AS region_name,
+    'M' AS frequency,
+    CAST(date_parse(CAST(d.id_daty AS varchar) || '-' || lpad(CAST(d.id_okres - 246 AS varchar), 2, '0') || '-01', '%Y-%m-%d') AS date) AS period_date,
+    d.wartosc AS value,
+    CASE WHEN d.id_zmienna = 1715 THEN 'thousands' ELSE 'PLN' END AS unit,
+    false AS is_rate_or_pct,
+    true AS higher_is_better,
+    CAST(NULL AS varchar) AS obs_status,
+    CAST(current_timestamp AS timestamp(6)) AS ingested_at
+FROM lakehouse.canary.raw_dbw_data d
+JOIN lakehouse.canary.raw_dbw_positions p2
+  ON p2.id_przekroj = d.id_przekroj AND p2.id_wymiar = d.id_wymiar_2 AND p2.id_pozycja = d.id_pozycja_2
+LEFT JOIN lakehouse.canary.raw_dbw_positions p3
+  ON p3.id_przekroj = d.id_przekroj AND p3.id_wymiar = d.id_wymiar_3 AND p3.id_pozycja = d.id_pozycja_3
+WHERE d.id_pozycja_1 = 33617
+  AND d.id_okres BETWEEN 247 AND 258
+  AND d.wartosc IS NOT NULL
+  AND p2.symbol IN ('OG486844', 'K', '62', '63', 'N', '69', '70', '73', 'C')
+  AND (
+      (d.id_zmienna IN (1713, 1714) AND d.id_przekroj = 2729 AND d.id_sposob_prezentacji_miara = 243 AND p3.symbol = '0')
+      OR (d.id_zmienna = 1715 AND d.id_przekroj = 2402 AND d.id_sposob_prezentacji_miara = 273)
   );
