@@ -63,7 +63,6 @@ USING (
           AND src.id_przekroj_req IN (SELECT DISTINCT id_przekroj FROM batch)
           AND src.id_rok IN (SELECT DISTINCT id_rok FROM batch)
           AND src.id_okres IN (SELECT DISTINCT id_okres FROM batch)
-          AND src.numer_strony = 0
           AND src.ile_na_stronie = 5000
     )
     SELECT *

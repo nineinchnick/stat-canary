@@ -42,7 +42,6 @@ USING (
     JOIN due_vars d ON d.var_id = b.var_id
     CROSS JOIN UNNEST(b."values") AS u(v_year, v_value, v_formatted, v_attr, v_precision, v_val)
     WHERE b.unit_level = 2
-      AND b.page = 0
       AND b.format = 'json'
       AND b.var_id IN (SELECT var_id FROM due_vars)
       AND coalesce(u.v_val, u.v_value) IS NOT NULL

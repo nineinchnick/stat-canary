@@ -1302,8 +1302,7 @@
               "type": "integer",
               "format": "int32",
               "default": 0
-            },
-            "required": true
+            }
           },
           {
             "name": "page-size",
@@ -1483,7 +1482,11 @@
           "resultsPath": "results",
           "parameterDefaults": {
             "page-size": 100
-          }
+          },
+          "pageParam": "page",
+          "pageStart": 0,
+          "limitParam": "page-size",
+          "totalResultsPath": "totalRecords"
         }
       }
     },
@@ -1547,8 +1550,7 @@
               "type": "integer",
               "format": "int32",
               "default": 0
-            },
-            "required": true
+            }
           },
           {
             "name": "page-size",
@@ -1728,7 +1730,11 @@
           "resultsPath": "results",
           "parameterDefaults": {
             "page-size": 100
-          }
+          },
+          "pageParam": "page",
+          "pageStart": 0,
+          "limitParam": "page-size",
+          "totalResultsPath": "totalRecords"
         }
       }
     },
@@ -1779,8 +1785,7 @@
               "type": "integer",
               "format": "int32",
               "default": 0
-            },
-            "required": true
+            }
           },
           {
             "name": "page-size",
@@ -1960,7 +1965,11 @@
           "resultsPath": "results",
           "parameterDefaults": {
             "page-size": 100
-          }
+          },
+          "pageParam": "page",
+          "pageStart": 0,
+          "limitParam": "page-size",
+          "totalResultsPath": "totalRecords"
         }
       }
     },
@@ -2024,8 +2033,7 @@
               "type": "integer",
               "format": "int32",
               "default": 0
-            },
-            "required": true
+            }
           },
           {
             "name": "page-size",
@@ -2205,7 +2213,11 @@
           "resultsPath": "results",
           "parameterDefaults": {
             "page-size": 100
-          }
+          },
+          "pageParam": "page",
+          "pageStart": 0,
+          "limitParam": "page-size",
+          "totalResultsPath": "totalRecords"
         }
       }
     },
@@ -3393,8 +3405,7 @@
               "type": "integer",
               "format": "int32",
               "default": 0
-            },
-            "required": true
+            }
           },
           {
             "name": "page-size",
@@ -3596,7 +3607,11 @@
           "resultsPath": "results",
           "parameterDefaults": {
             "page-size": 100
-          }
+          },
+          "pageParam": "page",
+          "pageStart": 0,
+          "limitParam": "page-size",
+          "totalResultsPath": "totalRecords"
         }
       }
     },
@@ -3624,8 +3639,7 @@
               "type": "integer",
               "format": "int32",
               "default": 0
-            },
-            "required": true
+            }
           },
           {
             "name": "page-size",
@@ -3827,7 +3841,11 @@
           "resultsPath": "results",
           "parameterDefaults": {
             "page-size": 100
-          }
+          },
+          "pageParam": "page",
+          "pageStart": 0,
+          "limitParam": "page-size",
+          "totalResultsPath": "totalRecords"
         }
       }
     },
@@ -4372,8 +4390,7 @@
               "type": "integer",
               "format": "int32",
               "default": 0
-            },
-            "required": true
+            }
           },
           {
             "name": "page-size",
@@ -4575,7 +4592,11 @@
           "resultsPath": "results",
           "parameterDefaults": {
             "page-size": 100
-          }
+          },
+          "pageParam": "page",
+          "pageStart": 0,
+          "limitParam": "page-size",
+          "totalResultsPath": "totalRecords"
         }
       }
     },
@@ -4656,8 +4677,7 @@
               "type": "integer",
               "format": "int32",
               "default": 0
-            },
-            "required": true
+            }
           },
           {
             "name": "page-size",
@@ -4837,7 +4857,11 @@
           "resultsPath": "results",
           "parameterDefaults": {
             "page-size": 100
-          }
+          },
+          "pageParam": "page",
+          "pageStart": 0,
+          "limitParam": "page-size",
+          "totalResultsPath": "totalRecords"
         }
       }
     },
@@ -4865,8 +4889,7 @@
               "type": "integer",
               "format": "int32",
               "default": 0
-            },
-            "required": true
+            }
           },
           {
             "name": "page-size",
@@ -5068,7 +5091,11 @@
           "resultsPath": "results",
           "parameterDefaults": {
             "page-size": 100
-          }
+          },
+          "pageParam": "page",
+          "pageStart": 0,
+          "limitParam": "page-size",
+          "totalResultsPath": "totalRecords"
         }
       }
     },
@@ -5314,8 +5341,7 @@
               "type": "integer",
               "format": "int32",
               "default": 0
-            },
-            "required": true
+            }
           },
           {
             "name": "page-size",
@@ -5495,7 +5521,11 @@
           "resultsPath": "results",
           "parameterDefaults": {
             "page-size": 100
-          }
+          },
+          "pageParam": "page",
+          "pageStart": 0,
+          "limitParam": "page-size",
+          "totalResultsPath": "totalRecords"
         }
       }
     },
@@ -5859,8 +5889,7 @@
               "type": "integer",
               "format": "int32",
               "default": 0
-            },
-            "required": true
+            }
           },
           {
             "name": "page-size",
@@ -6062,7 +6091,11 @@
           "resultsPath": "results",
           "parameterDefaults": {
             "page-size": 100
-          }
+          },
+          "pageParam": "page",
+          "pageStart": 0,
+          "limitParam": "page-size",
+          "totalResultsPath": "totalRecords"
         }
       }
     },
@@ -6118,8 +6151,7 @@
               "type": "integer",
               "format": "int32",
               "default": 0
-            },
-            "required": true
+            }
           },
           {
             "name": "page-size",
@@ -6321,7 +6353,11 @@
           "resultsPath": "results",
           "parameterDefaults": {
             "page-size": 100
-          }
+          },
+          "pageParam": "page",
+          "pageStart": 0,
+          "limitParam": "page-size",
+          "totalResultsPath": "totalRecords"
         }
       }
     },

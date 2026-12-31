@@ -743,8 +743,7 @@
               "format": "int32",
               "default": 0
             },
-            "example": 0,
-            "required": true
+            "example": 0
           },
           {
             "name": "lang",
@@ -795,7 +794,11 @@
           "resultsPath": "data",
           "parameterDefaults": {
             "ile-na-stronie": 5000
-          }
+          },
+          "pageParam": "numer-strony",
+          "limitParam": "ile-na-stronie",
+          "pageStart": 0,
+          "lastPagePath": "page-count"
         }
       }
     },
@@ -935,8 +938,7 @@
               "format": "int32",
               "default": 0
             },
-            "example": 0,
-            "required": true
+            "example": 0
           },
           {
             "name": "lang",
@@ -987,7 +989,11 @@
           "resultsPath": "data",
           "parameterDefaults": {
             "ile-na-stronie": 5000
-          }
+          },
+          "pageParam": "numer-strony",
+          "limitParam": "ile-na-stronie",
+          "pageStart": 0,
+          "lastPagePath": "page-count"
         }
       }
     },

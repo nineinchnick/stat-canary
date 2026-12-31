@@ -27,7 +27,7 @@ ${provenance(meta)}
 ## Architecture
 
 <ol class="flow">
-  <li><strong>1. Query</strong>Trino 484 with the <a href="https://github.com/nineinchnick/trino-openapi">trino-openapi</a> 2.4 connector exposes GUS DBW, BDL, and TranStat as SQL tables, next to Eurostat and OECD data.</li>
+  <li><strong>1. Query</strong>Trino 484 with the <a href="https://github.com/nineinchnick/trino-openapi">trino-openapi</a> 2.5 connector exposes GUS DBW, BDL, and TranStat as SQL tables, next to Eurostat and OECD data.</li>
   <li><strong>2. Store</strong>Merges write observations to Iceberg tables with a file metastore. The files sync to S3, so no AWS Glue catalog is needed.</li>
   <li><strong>3. Detect</strong>SQL queries compute growth rates, z-scores, seasonal factors, and crossovers.</li>
   <li><strong>4. Publish</strong>The results are exported as JSON. Observable Framework builds this static site for GitHub Pages, and the browser never calls a statistics API.</li>
@@ -101,7 +101,7 @@ CASE WHEN id_brak_wartosci = 38 THEN NULL ELSE wartosc END
 
 ### Zero-based pages in DBW
 
-DBW numbers pages from 0, and `page-count` is the index of the last page. A `page-count` of 2 means three pages: 0, 1, and 2. A client that starts at page 1 loses the first page without an error.
+DBW numbers pages from 0, and `page-count` is the index of the last page. A `page-count` of 2 means three pages: 0, 1, and 2. The patched specs configure `trino-openapi` 2.5 with `pageStart: 0` and `lastPagePath` so multi-page scans start at page 0 and include the final page automatically.
 
 ### Year-to-date totals
 
