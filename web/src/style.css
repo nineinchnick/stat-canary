@@ -370,6 +370,137 @@ body {
   line-height: 1.4;
 }
 
+.canary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 1rem;
+  margin: 1.25rem 0 1.5rem;
+}
+
+.canary-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 1rem 1.15rem;
+  border: 1px solid var(--theme-foreground-faintest);
+  border-top: 4px solid var(--neutral);
+  border-radius: 3px;
+  background: var(--theme-background-alt);
+}
+
+.canary-tone-warn {
+  border-top-color: var(--canary);
+}
+
+.canary-tone-up {
+  border-top-color: var(--aqua);
+}
+
+.canary-tone-down {
+  border-top-color: var(--high);
+}
+
+.canary-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.canary-verdict-warn {
+  background: var(--canary-wash);
+  color: var(--canary-ink);
+}
+
+.canary-verdict-up {
+  color: var(--aqua);
+  box-shadow: inset 0 0 0 1px var(--aqua);
+}
+
+.canary-verdict-down {
+  color: var(--high);
+  box-shadow: inset 0 0 0 1px var(--high);
+}
+
+.canary-verdict-neutral {
+  color: var(--theme-foreground-muted);
+  box-shadow: inset 0 0 0 1px var(--theme-foreground-fainter);
+}
+
+.canary-card h3 {
+  margin: 0;
+  font: 700 17px / 1.25 var(--serif);
+}
+
+.canary-card h3 a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.canary-card h3 a:hover {
+  text-decoration: underline;
+}
+
+.canary-metrics {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem 0.75rem;
+  padding: 0.55rem 0;
+  border-top: 1px solid var(--theme-foreground-faintest);
+  border-bottom: 1px solid var(--theme-foreground-faintest);
+}
+
+.canary-metrics > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.canary-metric-val {
+  font-size: 15px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+}
+
+.canary-spread {
+  margin: 0;
+  color: var(--canary-ink);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.canary-summary {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.48;
+}
+
+.canary-caveat {
+  margin: 0;
+  color: var(--theme-foreground-muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.canary-link {
+  margin-top: auto;
+  padding-top: 0.25rem;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.coverage-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  margin-top: 2rem;
+  padding: 0.7rem 0.9rem;
+  border-top: 1px solid var(--theme-foreground-faintest);
+  color: var(--theme-foreground-muted);
+  font-size: 13px;
+}
+
 .legend {
   display: flex;
   flex-wrap: wrap;
