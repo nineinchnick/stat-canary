@@ -14,8 +14,11 @@ export default {
   home: "stat-canary",
   pages: [
     {name: "Canary Radar", path: "/index"},
-    {name: "Major Economies", path: "/global"},
+    {name: "Software & Nearshoring", path: "/software-economics"},
+    {name: "Labor Flows & Cohorts", path: "/labor-micro"},
+    {name: "Concrete, Freight & Power", path: "/physical-economy"},
     {name: "AI & Labor Shift", path: "/ai-labor"},
+    {name: "Major Economies", path: "/global"},
     {name: "Inflections & Real Economy", path: "/momentum"},
     {name: "Poland Regional Pulse", path: "/regions"},
     {name: "Methodology & SQL", path: "/methodology"}

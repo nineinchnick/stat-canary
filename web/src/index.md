@@ -22,7 +22,7 @@ const macro = FileAttachment("data/global_macro.json").json().then(withDates);
 
 # Early signals in public economic and AI-era labor data
 
-<p class="standfirst">Five live cross-source checks compare Polish and European hiring, wages, AI depth, and real activity against their benchmarks. Null findings and counter-evidence stay on the front page alongside real divergences.</p>
+<p class="standfirst">Eight live cross-source checks compare Polish and European programming productivity, hiring flows, office permits, AI depth, and real activity against their benchmarks. Null findings and counter-evidence stay on the front page alongside real divergences.</p>
 
 ${provenance(meta)}
 

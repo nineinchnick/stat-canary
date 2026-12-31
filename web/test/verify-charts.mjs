@@ -93,6 +93,17 @@ for (const card of divergences) {
   console.log(`ok  divergence[${card.id}]: ${card.verdict} — ${card.title}`);
 }
 
+for (const name of ["software_economics", "labor_micro", "physical_spillovers", "coasean_firm"]) {
+  const rows = data(name);
+  assert.ok(Array.isArray(rows), `${name}.json must be an array`);
+  const sections = [...new Set(rows.map((r) => r.report_section))];
+  for (const row of rows) {
+    assert.ok(typeof row.report_section === "string" && row.report_section.length > 0, `${name} missing report_section`);
+    assert.doesNotMatch(`${row.entity_name} ${row.period_label}`, /\bundefined\b|\bNaN\b/, `${name}: bad label`);
+  }
+  console.log(`ok  ${name}.json: ${rows.length} rows across ${sections.length} section(s) (${sections.join(", ") || "empty"})`);
+}
+
 const emptyPages = [radarTakeaways({regimes: [], adoption: [], labor: [], macro: []}), globalTakeaways([]), aiLaborTakeaways({adoption: [], labor: []}), momentumTakeaways([]), regionTakeaways([])];
 assert.ok(emptyPages.flat().every((item) => item === null), "Takeaways must stay empty without data");
 assert.equal(zScoreExample([]), null);

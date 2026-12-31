@@ -1,0 +1,235 @@
+---
+title: Software & Nearshoring
+---
+
+```js
+import * as Plot from "npm:@observablehq/plot@0.6";
+import {formatChange, formatNumber, isNumber, withDates} from "./components/format.js";
+import {regionLabel} from "./components/labels.js";
+import {countryColor, countryName} from "./components/theme.js";
+import {dataTable, emptyState, legend, provenance} from "./components/ui.js";
+```
+
+```js
+const meta = FileAttachment("data/meta.json").json();
+const raw = FileAttachment("data/software_economics.json").json().then(withDates);
+```
+
+```js
+const bySection = (name) => raw.filter((row) => row.report_section === name);
+const prodDecomp = bySection("productivity_decomp").sort((a, b) => b.metric_a - a.metric_a);
+const prodTrail = bySection("productivity_trail");
+const modular = bySection("modular_scissors");
+const regionalHurdle = bySection("regional_wage_hurdle").map((row) => ({...row, region: regionLabel(row.entity_name)})).sort((a, b) => b.metric_a - a.metric_a);
+const bopMirror = bySection("bop_mirror").sort((a, b) => a.date - b.date);
+const capRecruit = bySection("capital_vs_recruitment");
+const cliHoldout = bySection("cli_holdout");
+const plotStyle = {fontFamily: "var(--sans-serif)", fontSize: "12px", overflow: "visible"};
+```
+
+# Who captures the programming dividend?
+
+<p class="standfirst">Decomposing European computer programming (J62) into real output per worker, billing-rate pricing power, regional wage hurdles, bilateral DE-PL ICT trade, capital substitution, and cyclicality holdouts.</p>
+
+${provenance(meta)}
+
+## 1. Programming productivity decomposition (4Q YoY, log points)
+
+Nominal revenue per worker splits cleanly into **real output per surveyed worker** plus **implicit price/mix**. Joining Eurostat `sts_sepr_m`, `sts_setu_m`, and `lfsq_egan22d` reveals a sharp two-speed split: Germany raises real output while trimming headcount, whereas Poland adds workers without matching real output.
+
+```js
+const decompLong = prodDecomp.flatMap((row) => [
+  {country: row.entity_name, component: "Real output / worker", value: row.metric_a, total: row.metric_c},
+  {country: row.entity_name, component: "Implicit price / mix", value: row.metric_b, total: row.metric_c}
+]);
+const decompOrder = prodDecomp.map((row) => row.entity_name);
+```
+
+<div class="grid grid-cols-2">
+  <div class="card">
+    <h2>Volume vs. price/mix (${prodDecomp[0]?.period_label ?? ""})</h2>
+    <h3>Annual log-point changes over trailing 4 quarters. Black diamond = total nominal revenue per worker.</h3>
+    ${legend([{name: "Real output / worker", color: "var(--canary)"}, {name: "Implicit price / mix", color: "var(--blue)"}])}
+    <div class="chart">${resize((width) => prodDecomp.length ? Plot.plot({
+      width,
+      height: 280,
+      marginLeft: 90,
+      marginRight: 28,
+      style: plotStyle,
+      x: {label: "Annual log-point change (4Q avg)", grid: true},
+      y: {domain: decompOrder, label: null},
+      color: {domain: ["Real output / worker", "Implicit price / mix"], range: ["var(--canary)", "var(--blue)"]},
+      marks: [
+        Plot.ruleX([0], {stroke: "var(--reference)"}),
+        Plot.barX(decompLong, {x: "value", y: "country", fill: "component", tip: true}),
+        Plot.dot(prodDecomp, {x: "metric_c", y: "entity_name", symbol: "diamond", r: 5, fill: "var(--theme-foreground)", stroke: "var(--theme-background-a)", strokeWidth: 1.5, tip: true})
+      ]
+    }) : emptyState())}</div>
+  </div>
+  <div class="card">
+    <h2>8-quarter headcount vs. output trail</h2>
+    <h3>Above the dashed 45° diagonal = rising output per worker. Dot marks the latest quarter.</h3>
+    <div class="chart">${resize((width) => {
+      if (!prodTrail.length) return emptyState();
+      const latestPts = [...d3.rollup(prodTrail, (g) => d3.greatest(g, (r) => r.date), (r) => r.entity_code).values()];
+      const lo = Math.min(-10, d3.min(prodTrail, (r) => Math.min(r.metric_a, r.metric_b)) ?? -10);
+      const hi = Math.max(15, d3.max(prodTrail, (r) => Math.max(r.metric_a, r.metric_b)) ?? 15);
+      return Plot.plot({
+        width,
+        height: 280,
+        marginLeft: 48,
+        marginRight: 28,
+        style: plotStyle,
+        x: {label: "4Q headcount YoY (%)", grid: true, domain: [lo, hi]},
+        y: {label: "4Q real output YoY (log pts)", grid: true, domain: [lo, hi]},
+        marks: [
+          Plot.line([[lo, lo], [hi, hi]], {stroke: "var(--reference)", strokeDasharray: "4,3"}),
+          Plot.ruleX([0], {stroke: "var(--grid)"}),
+          Plot.ruleY([0], {stroke: "var(--grid)"}),
+          Plot.line(prodTrail, {x: "metric_a", y: "metric_b", z: "entity_code", stroke: (d) => countryColor(d.entity_code), strokeWidth: 2, sort: "date"}),
+          Plot.dot(latestPts, {x: "metric_a", y: "metric_b", fill: (d) => countryColor(d.entity_code), r: 5, stroke: "var(--theme-background-a)", strokeWidth: 1.5, tip: true}),
+          Plot.text(latestPts, {x: "metric_a", y: "metric_b", text: "entity_name", dy: -10, fill: "currentColor", fontSize: 11})
+        ]
+      });
+    })}</div>
+  </div>
+</div>
+
+## 2. Modular-work scissors & regional wage hurdle
+
+```js
+const cohortColors = new Map([
+  ["modular_cognitive", {name: "Modular cognitive (J62, M73, N78)", color: "var(--canary)"}],
+  ["compute_spine", {name: "Compute & hosting (J63)", color: "var(--aqua)"}],
+  ["regulated_or_physical", {name: "Regulated SSC / physical (M69-70.2, M71, N82, H, I)", color: "var(--blue)"}]
+]);
+const nationalProdRef = regionalHurdle[0]?.metric_d;
+```
+
+<div class="grid grid-cols-2">
+  <div class="card">
+    <h2>Volume vs. billing-rate scissors (PL vs. DE)</h2>
+    <h3>9 service sectors (${modular[0]?.period_label ?? ""}). Bottom-left = Poland losing volume share to Germany with weak fee inflation.</h3>
+    ${legend([...cohortColors.values()])}
+    <div class="chart">${resize((width) => modular.length ? Plot.plot({
+      width,
+      height: 330,
+      marginLeft: 48,
+      marginRight: 36,
+      style: plotStyle,
+      x: {label: "PL minus DE real output YoY (pp)", grid: true},
+      y: {label: "PL implied billing deflator YoY (%)", grid: true},
+      marks: [
+        Plot.ruleX([0], {stroke: "var(--reference)", strokeDasharray: "3,3"}),
+        Plot.ruleY([0], {stroke: "var(--reference)", strokeDasharray: "3,3"}),
+        Plot.dot(modular, {x: "metric_a", y: "metric_b", fill: (d) => cohortColors.get(d.category)?.color ?? "var(--context)", r: 6, stroke: "var(--theme-background-a)", strokeWidth: 1.5, tip: true, channels: {Sector: "entity_name", "PL Output YoY": (d) => formatChange(d.metric_c), "DE Output YoY": (d) => formatChange(d.metric_d)}}),
+        Plot.text(modular, {x: "metric_a", y: "metric_b", text: "entity_code", dy: -10, fontWeight: 600, fill: "currentColor", fontSize: 11})
+      ]
+    }) : emptyState())}</div>
+  </div>
+  <div class="card">
+    <h2>Regional productivity hurdle (${regionalHurdle[0]?.period_label ?? ""})</h2>
+    <h3>IT wage growth (3M avg) minus J62 producer-price growth (${formatChange(regionalHurdle[0]?.metric_c, " lp")}). Dashed line = national J62 output/worker (${formatChange(nationalProdRef, " lp")}).</h3>
+    <div class="chart">${resize((width) => regionalHurdle.length ? Plot.plot({
+      width,
+      height: 360,
+      marginLeft: 135,
+      marginRight: 28,
+      style: plotStyle,
+      x: {label: "Required productivity growth (log pts)", grid: true},
+      y: {domain: regionalHurdle.map((r) => r.region), label: null},
+      marks: [
+        Plot.ruleX([0], {stroke: "var(--grid)"}),
+        isNumber(nationalProdRef) ? Plot.ruleX([nationalProdRef], {stroke: "var(--high)", strokeDasharray: "4,3"}) : null,
+        Plot.ruleY(regionalHurdle, {x1: isNumber(nationalProdRef) ? nationalProdRef : 0, x2: "metric_a", y: "region", stroke: "var(--theme-foreground-faint)"}),
+        Plot.dot(regionalHurdle, {x: "metric_a", y: "region", fill: (d) => (d.category === "tech_hub" ? "var(--canary)" : "var(--blue)"), r: 4.5, tip: true, channels: {"Wage YoY (lp)": "metric_b", "SPPI YoY (lp)": "metric_c"}})
+      ]
+    }) : emptyState())}</div>
+  </div>
+</div>
+
+## 3. Bilateral German-Polish ICT trade, capital tilt & cyclicality holdout
+
+```js
+const bopLong = bopMirror.flatMap((row) => [
+  {date: row.date, period_label: row.period_label, reporter: "Polish-reported exports / DE world imports", share: row.metric_b},
+  {date: row.date, period_label: row.period_label, reporter: "German-reported imports from PL / DE world imports", share: row.metric_a}
+]);
+const trainR = cliHoldout.find((r) => r.category === "train_pre2025")?.metric_c;
+const holdoutR = cliHoldout.find((r) => r.category === "holdout_2025plus")?.metric_c;
+```
+
+<div class="grid grid-cols-2">
+  <div class="card">
+    <h2>Is Germany nearshoring ICT to Poland? (bop_c6_q)</h2>
+    <h3>Poland's share of German ICT services imports (%). Both buyer and seller estimates must rise to confirm nearshoring.</h3>
+    ${legend([{name: "Polish-reported share", color: "var(--canary)"}, {name: "German-reported share", color: "var(--blue)"}])}
+    <div class="chart">${resize((width) => bopMirror.length ? Plot.plot({
+      width,
+      height: 290,
+      marginLeft: 44,
+      marginRight: 20,
+      style: plotStyle,
+      x: {type: "utc", label: null},
+      y: {label: "Share of DE ICT imports (%)", grid: true},
+      marks: [
+        Plot.areaY(bopMirror, {x: "date", y1: "metric_a", y2: "metric_b", fill: "var(--normal-band)", fillOpacity: 0.7}),
+        Plot.line(bopLong, {x: "date", y: "share", stroke: (d) => (d.reporter.startsWith("Polish") ? "var(--canary)" : "var(--blue)"), strokeWidth: 2, tip: true}),
+        Plot.dot(bopLong, {x: "date", y: "share", fill: (d) => (d.reporter.startsWith("Polish") ? "var(--canary)" : "var(--blue)"), r: 3})
+      ]
+    }) : emptyState())}</div>
+  </div>
+  <div class="card">
+    <h2>Capital replacing recruitment? (namq_10_an6 × jvs_q_r21)</h2>
+    <h3>Last 4 quarters per country. Bottom-right quadrant = rising IP investment tilt with falling relative IT vacancies.</h3>
+    <div class="chart">${resize((width) => {
+      if (!capRecruit.length) return emptyState();
+      const latestCap = [...d3.rollup(capRecruit, (g) => d3.greatest(g, (r) => r.date), (r) => r.entity_code).values()];
+      return Plot.plot({
+        width,
+        height: 290,
+        marginLeft: 48,
+        marginRight: 28,
+        style: plotStyle,
+        x: {label: "IP vs. total fixed investment tilt (log pts)", grid: true},
+        y: {label: "Relative IT vacancy rate YoY (pp)", grid: true},
+        marks: [
+          Plot.ruleX([0], {stroke: "var(--reference)", strokeDasharray: "3,3"}),
+          Plot.ruleY([0], {stroke: "var(--reference)", strokeDasharray: "3,3"}),
+          Plot.line(capRecruit, {x: "metric_a", y: "metric_b", z: "entity_code", stroke: (d) => countryColor(d.entity_code), strokeWidth: 1.8, sort: "date"}),
+          Plot.dot(latestCap, {x: "metric_a", y: "metric_b", fill: (d) => countryColor(d.entity_code), r: 5, stroke: "var(--theme-background-a)", strokeWidth: 1.5, tip: true}),
+          Plot.text(latestCap, {x: "metric_a", y: "metric_b", text: "entity_name", dy: -10, fontSize: 11, fill: "currentColor"})
+        ]
+      });
+    })}</div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Countercyclical software holdout check (DE CLI vs. future PL J62/industry)</h2>
+  <h3>Training 2021-2024: r = ${formatNumber(trainR, 2)}. Holdout 2025+: r = ${formatNumber(holdoutR, 2)} (${Math.abs(holdoutR ?? 0) < 0.2 ? "NO PREDICTIVE EDGE out of sample" : "active"}).</h3>
+  ${legend([{name: "Training (2021-2024)", color: "var(--blue)"}, {name: "Holdout (2025+)", color: "var(--canary)"}])}
+  <div class="chart">${resize((width) => cliHoldout.length ? Plot.plot({
+    width,
+    height: 280,
+    marginLeft: 48,
+    marginRight: 24,
+    style: plotStyle,
+    x: {label: "German OECD CLI 3M change", grid: true},
+    y: {label: "Future 3M PL J62 vs. industry outperformance (log pts)", grid: true},
+    color: {domain: ["train_pre2025", "holdout_2025plus"], range: ["var(--blue)", "var(--canary)"]},
+    marks: [
+      Plot.ruleX([0], {stroke: "var(--grid)"}),
+      Plot.ruleY([0], {stroke: "var(--grid)"}),
+      Plot.dot(cliHoldout, {x: "metric_a", y: "metric_b", fill: "category", r: 4, fillOpacity: 0.75, tip: true}),
+      Plot.linearRegressionY(cliHoldout, {x: "metric_a", y: "metric_b", stroke: "category", ci: 0})
+    ]
+  }) : emptyState())}</div>
+</div>
+
+${dataTable(prodDecomp, {
+  columns: ["entity_name", "period_label", "metric_a", "metric_b", "metric_c", "metric_d"],
+  header: {entity_name: "Country", period_label: "4Q Ending", metric_a: "Real output/worker", metric_b: "Price/mix", metric_c: "Nominal rev/worker", metric_d: "Headcount (lp)"},
+  format: {metric_a: (v) => formatChange(v, ""), metric_b: (v) => formatChange(v, ""), metric_c: (v) => formatChange(v, ""), metric_d: (v) => formatChange(v, "")},
+  height: 240
+})}
