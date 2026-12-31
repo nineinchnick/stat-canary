@@ -25,7 +25,11 @@ const domains = new Map([
   ["macro", "Macro"],
   ["ai", "AI"],
   ["business_demography", "Business demography"],
-  ["services", "Services"]
+  ["services", "Services"],
+  ["construction", "Construction"],
+  ["energy", "Energy"],
+  ["demographics", "Demographics"],
+  ["trade", "Trade"]
 ]);
 
 const sources = new Map([
