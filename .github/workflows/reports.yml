@@ -25,7 +25,7 @@ jobs:
     runs-on: ubuntu-latest
     if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
         with:
           role-to-assume: arn:aws:iam::428825817873:role/stat-canary-github
@@ -39,6 +39,7 @@ jobs:
       - name: Pull file-based Iceberg warehouse from S3
         run: |
           ./bin/s3-sync.sh pull
+          mkdir -p data/metastore data/staging/sdmx data/staging-meta
           sudo chown -R 1000:1000 data
       - name: Start Trino (local Iceberg only)
         run: ./bin/run-trino.sh

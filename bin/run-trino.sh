@@ -38,8 +38,10 @@ function download_plugin() {
     fi
 }
 
-mkdir -p hive-cache http-cache/dbw http-cache/bdl http-cache/transtat data/staging/sdmx data/staging-meta data/metastore
 for dir in hive-cache http-cache http-cache/dbw http-cache/bdl http-cache/transtat data data/staging data/staging/sdmx data/staging-meta data/metastore; do
+    if [ ! -d "$dir" ]; then
+        mkdir -p "$dir"
+    fi
     if [ -O "$dir" ]; then
         chmod go+w "$dir"
     fi
