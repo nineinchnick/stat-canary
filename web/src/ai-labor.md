@@ -5,9 +5,11 @@ title: AI & Labor Shift
 ```js
 import {rankedBars, trendChart} from "./components/charts.js";
 import {changeUnit, formatChange, formatPeriod, formatValue, isNumber, unitName, withDates} from "./components/format.js";
+import {aiLaborTakeaways} from "./components/insights.js";
+import {sectorLabel} from "./components/labels.js";
 import {aiTypes, isInformationTechnology, isManufacturing, isTotalEntity, isTotalSector, latestYear} from "./components/selectors.js";
 import {countryName, sectorGroups, sourceName} from "./components/theme.js";
-import {chartData, legend, provenance} from "./components/ui.js";
+import {chartData, legend, provenance, takeaways} from "./components/ui.js";
 ```
 
 ```js
@@ -21,6 +23,18 @@ const labor = FileAttachment("data/labor_sectors.json").json().then(withDates);
 <p class="standfirst">AI adoption by sector, next to wages and vacancies in the same parts of the economy. The page shows both sides and leaves the causal claim to you.</p>
 
 ${provenance(meta)}
+
+<div>${takeaways("Key takeaways", aiLaborTakeaways({adoption, labor}))}</div>
+
+## The pattern to look for
+
+The **AI-leverage signature**, also called seniorization, has three parts in the same sector:
+
+1. **Heavy AI adoption.** Many firms in the sector use AI.
+2. **Falling vacancies.** Firms post fewer jobs, and junior roles go first.
+3. **Resilient wages.** Pay holds up, because firms keep and reward senior staff who direct the AI.
+
+One part alone means little. In an ordinary downturn, vacancies and wage growth both weaken. In a boom, both rise. Falling vacancies with firm wages are the unusual combination. Average pay also rises when junior jobs disappear, so a higher average does not prove that anyone got a raise.
 
 ## Enterprise AI adoption
 
@@ -61,6 +75,7 @@ const adoptionColumns = {
   <div class="card">
     <h2>Poland by sector${sectorRows.length ? `, ${sectorYear}` : ""}</h2>
     <h3>Share of enterprises using AI, percent. Sections follow NACE Rev. 2.1. Source: GUS DBW.</h3>
+    <p class="reading"><strong>How to read.</strong> Bars beyond the dashed line use AI more than the average firm. In this 2026 classification, K means IT and telecoms. In older data, K means finance and J means IT, so match names, not letters.</p>
     <div class="chart">${resize((width) => rankedBars(sectorRows, {
       width,
       y: "entity_name",
@@ -75,6 +90,7 @@ const adoptionColumns = {
   <div class="card">
     <h2>EU trajectory</h2>
     <h3>Share of enterprises using AI, percent. Gray lines are the other EU countries. Source: Eurostat isoc_eb_ai.</h3>
+    <p class="reading"><strong>How to read.</strong> A steeper line means faster adoption. If the distance between two lines grows, the country behind is falling further behind.</p>
     ${resize((width) => trendChart(europe, {
       width,
       height: 420,
@@ -115,20 +131,20 @@ const sectorKey = (row) => (isTotalSector(row) ? "total" : `${row.classification
 const sectorsByKey = new Map(nationalRows.map((row) => [sectorKey(row), row]));
 const lastPeriod = d3.max(nationalRows, (row) => row.date);
 const currentSectors = new Set(nationalRows.filter((row) => +row.date === +lastPeriod).map(sectorKey));
-const shorten = (text) => (text.length > 34 ? `${text.slice(0, 32).trimEnd()}...` : text);
 const isRelettered = new Set(nationalRows.map((row) => row.classification_version)).size > 1;
 ```
 
 <div class="card">
   <h2>${nationalIndicators.get(nationalIndicator) ?? "Wages and vacancies"} by sector</h2>
   <h3>${measure === "value" ? `Level, ${unitName(nationalRows[0]?.unit)}` : "Percent change on the same period a year earlier"}. Color shows the sector group.</h3>
+  <p class="reading"><strong>How to read.</strong> Compare the thick lines with the total. If knowledge sectors keep wage growth above the total while their employment or vacancies fall, that is the signature. Switch the indicator above to check each part.</p>
   ${legend(groups.map((group) => sectorGroups.get(group)))}
   ${resize((width) => trendChart(nationalRows, {
     width,
     height: 440,
     y: measure,
     series: sectorKey,
-    name: (key) => shorten(sectorsByKey.get(key).sector_name),
+    name: (key) => sectorLabel(sectorsByKey.get(key)),
     color: (key) => sectorGroups.get(sectorsByKey.get(key).sector_group).color,
     isFocus: (key) => ["knowledge_ai", "total"].includes(sectorsByKey.get(key).sector_group),
     isLabelled: (key) => currentSectors.has(key),
@@ -181,6 +197,8 @@ const selectedRates = vacancyRates.filter((row) => vacancySelection.includes(row
 ```
 
 Quarterly job vacancy rate: vacancies as a percent of all posts, filled and vacant. All panels share one scale, so heights compare across countries.
+
+<p class="reading"><strong>How to read.</strong> When all lines fall together, the whole economy is cooling. When the IT line falls faster than the total, demand for IT staff is weakening on its own.</p>
 
 ${legend([...comparisonSectors.values()])}
 

@@ -4,9 +4,11 @@ title: Inflections & Real Economy
 
 ```js
 import {crossoverChart, trendChart} from "./components/charts.js";
-import {formatChange, formatNumber, formatPeriod, formatValue, isNumber, latestBy, unitName, withDates} from "./components/format.js";
-import {countryName, sourceName} from "./components/theme.js";
-import {chartData, dataTable, provenance, signalBadge} from "./components/ui.js";
+import {changeUnit, formatChange, formatNumber, formatPeriod, formatValue, isNumber, latestBy, unitName, withDates} from "./components/format.js";
+import {momentumTakeaways} from "./components/insights.js";
+import {uniqueSeriesLabels} from "./components/labels.js";
+import {sourceName} from "./components/theme.js";
+import {chartData, dataTable, provenance, signalBadge, takeaways} from "./components/ui.js";
 ```
 
 ```js
@@ -20,10 +22,14 @@ const momentum = FileAttachment("data/momentum.json").json().then(withDates);
 
 ${provenance(meta)}
 
+<div>${takeaways("Key takeaways", momentumTakeaways(momentum))}</div>
+
 ## Momentum crossover
 
+Think of driving. The **12-month change (YoY)** is your average speed over the last year. The **3-month annualized change (SAAR)** is your speed now, expressed as a yearly pace. When you brake, the current speed falls at once, but the average takes months to follow. The 3-month line therefore usually turns 3-6 months before the 12-month line, and the point where the two lines cross is the early signal.
+
 ```js
-const seriesNames = new Map(momentum.map((row) => [row.series_id, `${row.indicator_name}${row.country_code === "POL" ? "" : `, ${countryName(row.country_code)}`}`]));
+const seriesNames = uniqueSeriesLabels(d3.sort(momentum, (row) => row.country_code !== "POL"));
 const seriesInput = Inputs.select([...seriesNames.keys()], {label: "Indicator", format: (id) => seriesNames.get(id)});
 const windowInput = Inputs.radio(new Map([["2 years", 24], ["3 years", 36], ["All", null]]), {label: "Window", value: null});
 const seriesId = Generators.input(seriesInput);
@@ -36,18 +42,23 @@ const monthsShown = Generators.input(windowInput);
 const fullSeries = d3.sort(momentum.filter((row) => row.series_id === seriesId), (row) => row.date);
 const shown = monthsShown === null ? fullSeries : fullSeries.slice(-monthsShown);
 const current = fullSeries.at(-1);
+const changeSuffix = changeUnit(current?.unit);
+const typicalSpread = d3.median(fullSeries, (row) => (isNumber(row.spread_3m_vs_12m) ? Math.abs(row.spread_3m_vs_12m) : undefined));
 const levels = shown.flatMap((row) => [{...row, kind: "Published", level: row.value}, {...row, kind: "Seasonally adjusted", level: row.sa_value}]);
 ```
 
 <div class="card">
   <h2>${seriesNames.get(seriesId) ?? "Momentum"} ${current ? signalBadge(current.inflection_signal) : ""}</h2>
-  <h3>${current ? `${formatPeriod(current.date)}: 3-month annualized ${formatChange(current.saar_3m)}, 12-month ${formatChange(current.yoy_12m)}, spread ${formatChange(current.spread_3m_vs_12m, "pp")}. Circles mark crossovers.` : "No series loaded yet."}</h3>
-  ${resize((width) => crossoverChart(shown, {width}))}
+  <h3>${current ? `${formatPeriod(current.date)}: 3-month annualized ${formatChange(current.saar_3m, changeSuffix)}, 12-month ${formatChange(current.yoy_12m, changeSuffix)}, spread ${formatChange(current.spread_3m_vs_12m, "pp")}.` : "No series loaded yet."}</h3>
+  <p class="reading"><strong>How to read.</strong> Red shading means acceleration: the 3-month line is above the 12-month line. Blue shading means deceleration. A dot marks each crossover, in the color of the new direction. Red is good news for output, but bad news for unemployment.</p>
+  ${typicalSpread > 15 ? html`<p class="reading"><strong>Noisy series.</strong> The two lines are typically ${formatNumber(typicalSpread, 0)} pp apart here, so single crossovers mean little. Rely on the 12-month line.</p>` : ""}
+  ${resize((width) => crossoverChart(shown, {width, changeSuffix}))}
 </div>
 
 <div class="card">
   <h2>The level behind the rates</h2>
   <h3>${current ? unitName(current.unit) || "Count" : ""}</h3>
+  <p class="reading"><strong>How to read.</strong> Use this chart to check the size of a move. A dramatic crossover above can be a small wiggle here. The seasonally adjusted line removes the usual calendar pattern.</p>
   ${resize((width) => trendChart(levels, {
     width,
     height: 260,
@@ -64,8 +75,8 @@ const levels = shown.flatMap((row) => [{...row, kind: "Published", level: row.va
       period_date: (value, i, rows) => formatPeriod(rows[i].date),
       value: (value) => formatNumber(value),
       sa_value: (value) => formatNumber(value),
-      saar_3m: (value) => formatChange(value),
-      yoy_12m: (value) => formatChange(value),
+      saar_3m: (value) => formatChange(value, changeSuffix),
+      yoy_12m: (value) => formatChange(value, changeSuffix),
       spread_3m_vs_12m: (value) => formatChange(value, "pp"),
       inflection_signal: signalBadge
     },
@@ -89,14 +100,15 @@ const boardRows = Generators.input(boardInput);
 <div class="card">
   <h2>Every series, latest month</h2>
   <h3>Largest gap between short-term and annual momentum first. Click a header to sort.</h3>
+  <p class="reading"><strong>How to read.</strong> "Early downturn" means that the 3-month change is negative while the 12-month change is not. "Early recovery" is the opposite. For unemployment, "recovery" and "accelerating" mean that the rate is rising.</p>
   ${dataTable(boardRows, {
     columns: ["series_name", "inflection_signal", "period_date", "saar_3m", "yoy_12m", "spread_3m_vs_12m", "value", "source"],
     header: {series_name: "Indicator", inflection_signal: "Signal", period_date: "Period", saar_3m: "3M SAAR", yoy_12m: "12M YoY", spread_3m_vs_12m: "Spread", value: "Latest", source: "Source"},
     format: {
       inflection_signal: signalBadge,
       period_date: (value, i, rows) => formatPeriod(rows[i].date),
-      saar_3m: (value) => formatChange(value),
-      yoy_12m: (value) => formatChange(value),
+      saar_3m: (value, i, rows) => formatChange(value, changeUnit(rows[i].unit)),
+      yoy_12m: (value, i, rows) => formatChange(value, changeUnit(rows[i].unit)),
       spread_3m_vs_12m: (value) => formatChange(value, "pp"),
       value: (value, i, rows) => formatValue(value, rows[i].unit)
     }
@@ -105,13 +117,13 @@ const boardRows = Generators.input(boardInput);
 
 ## Trucks, ports, and factories
 
-TranStat publishes experimental statistics from toll and vessel-tracking systems. Goods move before output and sales are reported, so freight can lead industrial production.
+Freight is a fast check on the physical economy. Goods must move before anyone reports output or sales. **Heavy trucks (over 12 tonnes)** carry most factory inputs and finished goods, so their number reacts quickly to orders. **Port cargo** shows foreign trade and bulk goods such as fuel, coal, and grain, but a few large ships can swing one month. TranStat derives both from toll and vessel-tracking systems, and labels them experimental.
 
 ```js
 const isIndustrialProduction = (row) => /ind.*prod|sold_prod/i.test(row.indicator_code) || /industrial production/i.test(row.indicator_name);
 const realEconomy = momentum.filter((row) => row.source_api === "transtat" || isIndustrialProduction(row));
 const realPalette = ["var(--canary)", "var(--blue)", "var(--aqua)"];
-const realSeries = [...new Set(d3.sort(realEconomy, (row) => (row.source_api === "transtat" ? 0 : 1)).map((row) => row.series_id))];
+const realSeries = [...new Set(d3.sort(realEconomy, (row) => row.source_api !== "transtat", (row) => row.country_code !== "POL").map((row) => row.series_id))];
 const realColors = new Map(realSeries.map((id, i) => [id, realPalette[i] ?? "var(--context)"]));
 const realInput = Inputs.checkbox(realSeries, {label: "Series", value: realSeries.slice(0, 3), format: (id) => seriesNames.get(id)});
 const realSelection = Generators.input(realInput);
@@ -133,12 +145,13 @@ const indexed = d3.groups(d3.sort(realRows.filter((row) => row.date >= commonSta
 <div class="card">
   <h2>Physical activity, indexed</h2>
   <h3>Seasonally adjusted, first 12 common months = 100${commonStart ? `, starting ${formatPeriod(commonStart)}` : ""}</h3>
+  <p class="reading"><strong>How to read.</strong> At 105, activity is 5% above the starting year. If trucks and output move together, the signal is solid. If trucks turn first, watch whether output follows in the next months.</p>
   ${resize((width) => trendChart(indexed, {
     width,
     height: 380,
     y: "index",
     series: (row) => row.series_id,
-    name: (id) => (seriesNames.get(id).length > 34 ? `${seriesNames.get(id).slice(0, 32).trimEnd()}...` : seriesNames.get(id)),
+    name: (id) => seriesNames.get(id),
     color: (id) => realColors.get(id),
     reference: {value: 100, label: ""},
     channels: {"12M YoY": (row) => formatChange(row.yoy_12m)}

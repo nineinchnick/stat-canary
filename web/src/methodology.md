@@ -27,7 +27,7 @@ ${provenance(meta)}
 ## Architecture
 
 <ol class="flow">
-  <li><strong>1. Query</strong>Trino 484 with the <a href="https://github.com/nineinchnick/trino-openapi">trino-openapi</a> 2.5 connector exposes GUS DBW, BDL, and TranStat as SQL tables, next to Eurostat and OECD data.</li>
+  <li><strong>1. Query</strong>Trino 484 with the <a href="https://github.com/nineinchnick/trino-openapi">trino-openapi</a> 2.5 connector queries all five sources directly in SQL: GUS DBW, BDL, and TranStat, Eurostat JSON-stat, and OECD SDMX-JSON. There are no Python scripts and no CSV staging.</li>
   <li><strong>2. Store</strong>Merges write observations to Iceberg tables with a file metastore. The files sync to S3, so no AWS Glue catalog is needed.</li>
   <li><strong>3. Detect</strong>SQL queries compute growth rates, z-scores, seasonal factors, and crossovers.</li>
   <li><strong>4. Publish</strong>The results are exported as JSON. Observable Framework builds this static site for GitHub Pages, and the browser never calls a statistics API.</li>
@@ -42,12 +42,12 @@ The store uses `MERGE` because GUS revises published values. A revision updates 
 | Signal              | Definition                                                                                          |
 | ------------------- | --------------------------------------------------------------------------------------------------- |
 | YoY                 | Percent change on the same period a year earlier. Rates and shares use percentage points.           |
-| Z-score             | 3-month average YoY minus its 2019-2024 mean, divided by the 2019-2024 standard deviation.          |
+| Z-score             | Latest YoY minus its 2019-2024 mean, divided by the 2019-2024 standard deviation.                    |
 | Watch               | Z-score of at least 1.5 in either direction.                                                        |
 | Breakout            | Z-score of at least 2 in either direction.                                                          |
-| Streak              | Recent months beyond the watch threshold in the same direction.                                     |
-| 6-month acceleration | 3-month average YoY minus the same measure six months earlier.                                     |
-| 3M SAAR             | Seasonally adjusted 3-month average against the previous 3 months, raised to an annual rate.        |
+| Flagged             | How many of the last three periods passed the watch threshold, in either direction.                 |
+| YoY vs 6 periods ago | Latest YoY minus the YoY six periods earlier. Quarterly series count quarters.                     |
+| 3M SAAR             | Seasonally adjusted 3-month average against the previous 3-month average, raised to an annual rate. Rates use pp x 4. |
 | Spread              | 3M SAAR minus 12M YoY. Positive means acceleration, and negative means deceleration.                |
 
 </div>

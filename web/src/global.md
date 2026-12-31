@@ -5,9 +5,10 @@ title: Major Economies
 ```js
 import {gapChart, trendChart} from "./components/charts.js";
 import {formatChange, formatNumber, formatPeriod, formatValue, isNumber, withDates} from "./components/format.js";
+import {globalTakeaways} from "./components/insights.js";
 import {cyclePhase, latestPerCountry, unemploymentGaps} from "./components/selectors.js";
 import {countryCodes, countryColor, countryName, sourceName} from "./components/theme.js";
-import {chartData, dataTable, missingNote, provenance} from "./components/ui.js";
+import {chartData, dataTable, missingNote, provenance, takeaways} from "./components/ui.js";
 ```
 
 ```js
@@ -21,14 +22,16 @@ const macro = FileAttachment("data/global_macro.json").json().then(withDates);
 
 ${provenance(meta)}
 
+<div>${takeaways("Key takeaways", globalTakeaways(macro))}</div>
+
 ```js
 const indicators = new Map([
-  ["oecd_cli", {name: "Leading indicator (CLI)", title: "OECD composite leading indicator", unit: "Amplitude adjusted, long-term trend = 100. Built to signal turning points early.", reference: {value: 100, label: "Trend = 100"}}],
-  ["cpi_yoy", {name: "CPI", title: "Consumer prices", unit: "Percent change on the same month a year earlier"}],
-  ["gdp_yoy", {name: "Real GDP", title: "Real gross domestic product", unit: "Percent change on the same quarter a year earlier", reference: {value: 0, label: ""}}],
-  ["unemp_total", {name: "Unemployment", title: "Unemployment rate, total", unit: "Percent of the labor force"}],
-  ["unemp_youth", {name: "Youth unemployment", title: "Unemployment rate, under 25", unit: "Percent of the labor force under 25"}],
-  ["ind_prod", {name: "Industrial production", title: "Industrial production", unit: "Volume index"}]
+  ["oecd_cli", {reading: "100 is the long-term trend. Above 100 and rising is expansion, above and falling is downturn, below and falling is slowdown, and below and rising is recovery. The direction matters more than the level.", why: "The OECD designed the indicator to signal turning points in the business cycle 6-9 months before GDP shows them.", name: "Leading indicator (CLI)", title: "OECD composite leading indicator", unit: "Amplitude adjusted, long-term trend = 100. Built to signal turning points early.", reference: {value: 100, label: "Trend = 100"}}],
+  ["cpi_yoy", {reading: "Higher lines mean that prices rise faster. A falling line above zero still means rising prices.", why: "Compare it with wage growth. If prices and wages slow in every country together, the cause is probably cyclical and not specific to one sector.", name: "CPI", title: "Consumer prices", unit: "Percent change on the same month a year earlier"}],
+  ["gdp_yoy", {reading: "Below the zero line, the economy is smaller than a year earlier.", why: "GDP confirms a turn late. If hiring falls while GDP grows, a normal downturn does not explain it, so look for a structural cause.", name: "Real GDP", title: "Real gross domestic product", unit: "Percent change on the same quarter a year earlier", reference: {value: 0, label: ""}}],
+  ["unemp_total", {reading: "A rising line means that more people who want work cannot find it.", why: "The total rate moves late, because firms freeze hiring before they dismiss staff.", name: "Unemployment", title: "Unemployment rate, total", unit: "Percent of the labor force"}],
+  ["unemp_youth", {reading: "Compare each country with its own past. Levels differ because of schooling and labor rules.", why: "New entrants feel a hiring freeze first, so this rate usually reacts before the total.", name: "Youth unemployment", title: "Unemployment rate, under 25", unit: "Percent of the labor force under 25"}],
+  ["ind_prod", {reading: "The line shows volume, not prices. Compare directions, not only levels.", why: "Factories react to orders quickly, so output confirms or contradicts the leading indicator.", name: "Industrial production", title: "Industrial production", unit: "Volume index"}]
 ]);
 const available = countryCodes.filter((code) => macro.some((row) => row.country_code === code));
 const defaults = ["POL", "USA", "CAN", "GBR", "DEU", "CHN", "JPN", "EU27", "OECD", "G20"].filter((code) => available.includes(code));
@@ -83,6 +86,8 @@ const exploredIndicator = indicators.get(indicator);
 <div class="card">
   <h2>${exploredIndicator.title}</h2>
   <h3>${exploredIndicator.unit}</h3>
+  <p class="reading"><strong>How to read.</strong> ${exploredIndicator.reading}</p>
+  <p class="reading"><strong>Why it matters.</strong> ${exploredIndicator.why}</p>
   ${resize((width) => countryTrend(explored, {width, height: 420, reference: exploredIndicator.reference, frequency: explored[0]?.frequency, formatY: (value, row) => formatValue(value, row.unit)}))}
   ${missingNote(missingFrom(explored), exploredIndicator.title)}
   ${chartData(explored, {...macroColumns, filename: `stat-canary-${indicator}`})}
@@ -90,7 +95,7 @@ const exploredIndicator = indicators.get(indicator);
 
 ## Youth unemployment as an entry-level hiring canary
 
-If employers stop hiring juniors first, the gap between under-25 and total unemployment widens before the total rate moves. A wider gap fits that story but does not prove it: school calendars, minimum wages, and demographics move it too.
+When firms freeze junior and entry-level hiring, young people feel it first. They are the ones looking for a first job, while older workers already have one. The gap between under-25 and total unemployment then widens before the total rate moves. That makes it a key canary for AI, which can take over routine junior tasks first. A wider gap fits that story but does not prove it: school calendars, minimum wages, and demographics move it too.
 
 ```js
 const gaps = unemploymentGaps(sliced);
@@ -101,12 +106,14 @@ const latestGaps = latestPerCountry(gaps);
   <div class="card">
     <h2>The youth gap over time</h2>
     <h3>Under-25 rate minus the total rate, percentage points</h3>
+    <p class="reading"><strong>How to read.</strong> A rising line means that young people lose ground against everyone else. Look for a rise that lasts several months.</p>
     ${resize((width) => countryTrend(gaps, {width, height: 380, y: "gap", formatY: (value) => formatChange(value, "pp")}))}
     ${missingNote(missingFrom(gaps), "youth unemployment")}
   </div>
   <div class="card">
     <h2>Where young workers stand now</h2>
     <h3>Latest month per country, percent of the labor force. The label is the gap.</h3>
+    <p class="reading"><strong>How to read.</strong> A longer bar means a larger penalty for being young. The size reflects long-standing national differences, so use the left chart to see change.</p>
     ${resize((width) => gapChart(latestGaps, {width, name: countryName}))}
   </div>
 </div>
@@ -120,6 +127,8 @@ ${chartData(gaps, {
 
 ## Prices and growth
 
+Use these two charts to separate the business cycle from structural change. When inflation and GDP swing together in many countries, wages and hiring usually follow, and AI is not needed to explain it. When hiring in one sector weakens while GDP holds up, the change is more likely structural.
+
 ```js
 const prices = inSlice("cpi_yoy");
 const growth = inSlice("gdp_yoy");
@@ -129,6 +138,7 @@ const growth = inSlice("gdp_yoy");
   <div class="card">
     <h2>Consumer prices</h2>
     <h3>Monthly, percent change on a year earlier</h3>
+    <p class="reading"><strong>How to read.</strong> Subtract this rate from wage growth to get real pay growth. The 2021-2023 peak is a shared shock, not a local trend.</p>
     ${resize((width) => countryTrend(prices, {width, height: 380, formatY: (value) => formatValue(value, "pct")}))}
     ${missingNote(missingFrom(prices), "CPI")}
     ${chartData(prices, {...macroColumns, filename: "stat-canary-cpi"})}
@@ -136,6 +146,7 @@ const growth = inSlice("gdp_yoy");
   <div class="card">
     <h2>Real GDP</h2>
     <h3>Quarterly, percent change on a year earlier</h3>
+    <p class="reading"><strong>How to read.</strong> Below zero, the economy shrinks. The 2020 fall and the 2021 rebound are the pandemic, so judge the current pace against the years after 2022.</p>
     ${resize((width) => countryTrend(growth, {width, height: 380, frequency: "Q", reference: {value: 0, label: ""}, formatY: (value) => formatValue(value, "pct")}))}
     ${missingNote(missingFrom(growth), "GDP")}
     ${chartData(growth, {...macroColumns, filename: "stat-canary-gdp"})}
@@ -172,6 +183,7 @@ const percent = (value) => formatValue(value, "pct");
 <div class="card">
   <h2>Latest reading per indicator</h2>
   <h3>The period follows each value, because release calendars differ by country. Click a header to sort.</h3>
+  <p class="reading"><strong>How to read.</strong> Read across a row, from early signals on the left to late confirmation on the right. A weak cycle phase next to low unemployment can mean that the labor market has not reacted yet.</p>
   ${dataTable(scoreboardRows, {
     columns: ["country", "oecd_cli", "phase", "unemp_total", "unemp_youth", "gap", "cpi_yoy", "gdp_yoy", "ind_prod"],
     header: {country: "Country", oecd_cli: "CLI", phase: "Cycle phase", unemp_total: "Unemployment", unemp_youth: "Under 25", gap: "Youth gap", cpi_yoy: "CPI YoY", gdp_yoy: "GDP YoY", ind_prod: "Ind. production"},

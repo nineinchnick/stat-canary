@@ -64,6 +64,12 @@ export function unemploymentGaps(rows) {
     });
 }
 
+/** Returns the periods in which the 3-month rate moved to the other side of the 12-month rate. */
+export function momentumCrossings(points) {
+  const isAbove = (row) => row.saar_3m > row.yoy_12m;
+  return points.filter((row, i) => i && isAbove(row) !== isAbove(points[i - 1]));
+}
+
 export function latestPerCountry(rows) {
   return [...latestBy(rows, (row) => row.country_code).values()];
 }

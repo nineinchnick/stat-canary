@@ -8,6 +8,7 @@
   "scripts": {
     "clean": "rm -rf dist src/.observablehq/cache",
     "build": "observable build",
+    "verify": "node test/verify-charts.mjs",
     "dev": "observable preview"
   },
   "dependencies": {

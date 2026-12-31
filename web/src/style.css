@@ -31,6 +31,7 @@
   --low: #2370cd;
   --low-soft: #93bdee;
   --neutral: #a8a49c;
+  --normal-band: #f3f1ec;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -59,6 +60,7 @@
     --low: #4c9bef;
     --low-soft: #2b5583;
     --neutral: #77736b;
+    --normal-band: #262523;
   }
 }
 
@@ -172,6 +174,47 @@ body {
 .callout p {
   max-width: 60rem;
   margin: 0;
+}
+
+.takeaways {
+  margin: 1.25rem 0;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--theme-foreground-faintest);
+  border-top: 3px solid var(--canary);
+  background: var(--theme-background-alt);
+}
+
+.takeaways h2 {
+  max-width: none;
+  margin: 0 0 0.6rem;
+  font: 700 19px / 1.25 var(--serif);
+}
+
+.takeaways ul {
+  display: grid;
+  gap: 0.55rem;
+  max-width: 62rem;
+  margin: 0;
+  padding-left: 1.1rem;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.takeaways li {
+  max-width: none;
+  margin: 0;
+}
+
+.reading {
+  max-width: 60rem;
+  margin: 0.6rem 0 0;
+  color: var(--theme-foreground-alt);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.reading strong {
+  color: var(--theme-foreground);
 }
 
 /* Filters */
@@ -295,7 +338,7 @@ body {
 
 .tiles {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(158px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
   gap: 1px;
   margin: 1.25rem 0;
 }

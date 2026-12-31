@@ -5,12 +5,19 @@ title: Poland Regional Pulse
 ```js
 import {rankedBars, trendChart} from "./components/charts.js";
 import {changeUnit, formatChange, formatNumber, formatPeriod, formatValue, isNumber, latestBy, unitName, withDates} from "./components/format.js";
-import {chartData, dataTable, legend, provenance, tile} from "./components/ui.js";
+import {regionTakeaways} from "./components/insights.js";
+import {regionLabel} from "./components/labels.js";
+import {chartData, dataTable, legend, provenance, takeaways, tile} from "./components/ui.js";
 ```
 
 ```js
 const meta = FileAttachment("data/meta.json").json();
-const regions = FileAttachment("data/regions.json").json().then(withDates);
+const loadedRegions = FileAttachment("data/regions.json").json().then(withDates);
+```
+
+```js
+const suppressed = {value: null, yoy_pct: null, spread_vs_poland_pp: null};
+const regions = loadedRegions.map((row) => ({...row, ...(row.value === 0 ? suppressed : {}), region_name: regionLabel(row.region_name)}));
 ```
 
 # Do Poland's tech hubs still set the pace?
@@ -18,6 +25,10 @@ const regions = FileAttachment("data/regions.json").json().then(withDates);
 <p class="standfirst">Mazowieckie, Małopolskie, Dolnośląskie, and Pomorskie contain Warsaw, Kraków, Wrocław, and the Tricity. If demand for IT work shifts, these four voivodeships are the first place to look.</p>
 
 ${provenance(meta)}
+
+<div>${takeaways("Key takeaways", regionTakeaways(regions.filter((row) => row.indicator_code === "avg_gross_wage_it")))}</div>
+
+These four voivodeships hold the largest IT employers, so a national average can hide an early change there. Watch the hubs against the rest of the country for two signals. **Cooling:** hub pay growth drops below the rest, which suggests that large employers compete less for staff. **Concentration:** hub pay pulls away, which suggests that the best-paid work gathers in fewer places.
 
 ```js
 const indicatorNames = new Map(regions.map((row) => [row.indicator_code, row.indicator_name]));
@@ -36,6 +47,13 @@ const highlight = Generators.input(highlightInput);
 ```js
 const indicatorRows = regions.filter((row) => row.indicator_code === indicator);
 const visible = indicatorRows.filter((row) => cluster === "All 16" || row.is_tech_hub === (cluster === "Tech hubs"));
+const averagedMonths = measure === "value" ? 1 : 3;
+const trendRows = d3.groups(d3.sort(visible, (row) => row.date), (row) => row.region_name).flatMap(([, rows]) =>
+  rows.map((row, i) => {
+    const recent = rows.slice(Math.max(0, i - averagedMonths + 1), i + 1).map((other) => other[measure]);
+    return {...row, trend: recent.length === averagedMonths && recent.every(isNumber) ? d3.mean(recent) : null};
+  })
+);
 const latestDate = d3.max(indicatorRows, (row) => row.date);
 const latestRows = [...latestBy(visible.filter((row) => isNumber(row.value)), (row) => row.region_code).values()];
 const latestNational = [...latestBy(indicatorRows, (row) => row.region_code).values()].filter((row) => isNumber(row.yoy_pct));
@@ -64,12 +82,13 @@ const regionLegend = [{name: "Tech hub", color: "var(--canary)"}, {name: "Rest o
 <div class="grid grid-cols-2">
   <div class="card">
     <h2>${indicatorNames.get(indicator) ?? "Regional indicator"}</h2>
-    <h3>${measureTitle}</h3>
+    <h3>${measureTitle}${averagedMonths > 1 ? ". 3-month average, because single months are noisy." : ""}</h3>
+    <p class="reading"><strong>How to read.</strong> Orange lines are the hubs, and gray lines are the other regions. One orange line leaving the group points to a local cause. All four moving together point to the IT sector.</p>
     ${legend(regionLegend)}
-    ${resize((width) => trendChart(visible, {
+    ${resize((width) => trendChart(trendRows, {
       width,
       height: 470,
-      y: measure,
+      y: "trend",
       series: (row) => row.region_name,
       color: regionColor,
       isFocus: (name) => hubs.has(name) || name === highlight,
@@ -84,6 +103,7 @@ const regionLegend = [{name: "Tech hub", color: "var(--canary)"}, {name: "Rest o
   <div class="card">
     <h2>Latest ranking${latestDate ? `, ${formatPeriod(latestDate)}` : ""}</h2>
     <h3>${measureTitle}</h3>
+    <p class="reading"><strong>How to read.</strong> If orange bars gather at the bottom, the hubs are cooling first. One month is noisy in small regions, so confirm a ranking with the lines on the left.</p>
     ${legend(regionLegend)}
     <div class="chart">${resize((width) => rankedBars(latestRows, {
       width,

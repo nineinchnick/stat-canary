@@ -27,6 +27,15 @@ export function tile({label, value, note, chart}) {
   </div>`;
 }
 
+export function takeaways(title, items) {
+  const known = items.filter(Boolean);
+  if (!known.length) return html`<span></span>`;
+  return html`<section class="takeaways">
+    <h2>${title}</h2>
+    <ul>${known.map(({lead, detail}) => html`<li><strong>${lead}</strong> ${detail}</li>`)}</ul>
+  </section>`;
+}
+
 export function emptyState(title = "No observations match", hint = "Widen the filters. If the slice is still empty, the backfill has not reached it yet.") {
   return html`<div class="empty"><p><strong>${title}</strong></p><p>${hint}</p></div>`;
 }
