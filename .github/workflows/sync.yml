@@ -11,7 +11,8 @@ on:
     - cron: '15 */3 * * *'
 
 concurrency:
-  group: iceberg-writers
+  # Shared with reports.yml so report exports never read S3 mid-sync
+  group: s3-warehouse
   cancel-in-progress: false
 
 permissions:
@@ -49,7 +50,7 @@ jobs:
         env:
           SYNC_TRINO_URL: jdbc:trino://localhost:8080
           SYNC_STEPS_DIR: sync/gus
-          SYNC_MAX_ITERATIONS: ${{ inputs.max_dbw_batches || '3' }}
+          SYNC_MAX_BATCHES: ${{ inputs.max_dbw_batches || '3' }}
           SYNC_MAX_RETRIES: '1'
         run: ./bin/sync.sh
       - name: Stop Trino and fix warehouse permissions before S3 push
