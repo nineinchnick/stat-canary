@@ -1,5 +1,7 @@
 -- Cross-indicator early-trend & structural-break scanner (Poland + Major Economies).
--- Uses exact calendar-date joins (immune to intervening gaps) and flags STALE (>6 mo) and NO BASELINE explicitly.
+-- Uses exact calendar-date joins, avoids second-differencing YoY indicators (CPI/GDP),
+-- scores against a robust median/MAD baseline (trimmed to 2015-2019 + 2024 when available),
+-- and requires same-direction persistence for streaks.
 WITH
 country_obs AS (
     SELECT
@@ -33,6 +35,7 @@ country_obs AS (
     SELECT
         c.*,
         CASE
+            WHEN c.indicator_code IN ('cpi_yoy', 'gdp_yoy') THEN c.value
             WHEN p.value IS NULL THEN NULL
             WHEN c.is_rate_or_pct THEN c.value - p.value
             ELSE (c.value - p.value) * 100e0 / nullif(abs(p.value), 0)
@@ -50,23 +53,82 @@ country_obs AS (
         lag(yoy, 6) OVER (PARTITION BY series_id ORDER BY period_date) AS yoy_prev_6m
     FROM series_yoy
 )
-, baseline AS (
+, trimmed_med AS (
     SELECT
         series_id,
-        avg(yoy) AS baseline_mean,
-        stddev_samp(yoy) AS baseline_sd,
-        count(yoy) AS baseline_n
+        approx_percentile(yoy, 0.5) AS med,
+        count(yoy) AS n
     FROM with_rolling
-    WHERE period_date BETWEEN DATE '2019-01-01' AND DATE '2024-12-31'
-      AND yoy IS NOT NULL
+    WHERE yoy IS NOT NULL
+      AND (
+          period_date BETWEEN DATE '2015-01-01' AND DATE '2019-12-31'
+          OR period_date BETWEEN DATE '2024-01-01' AND DATE '2024-12-31'
+      )
     GROUP BY series_id
-    HAVING count(yoy) >= 12 AND stddev_samp(yoy) > 0
+    HAVING count(yoy) >= 12
+)
+, trimmed_baseline AS (
+    SELECT
+        r.series_id,
+        m.med AS baseline_mean,
+        greatest(
+            1.4826 * approx_percentile(abs(r.yoy - m.med), 0.5),
+            CASE WHEN arbitrary(r.is_rate_or_pct) THEN 0.15 ELSE 0.5 END
+        ) AS baseline_sd,
+        m.n AS baseline_n,
+        'trimmed_2015_2019_2024' AS baseline_method
+    FROM with_rolling r
+    JOIN trimmed_med m ON m.series_id = r.series_id
+    WHERE r.yoy IS NOT NULL
+      AND (
+          r.period_date BETWEEN DATE '2015-01-01' AND DATE '2019-12-31'
+          OR r.period_date BETWEEN DATE '2024-01-01' AND DATE '2024-12-31'
+      )
+    GROUP BY r.series_id, m.med, m.n
+)
+, full_med AS (
+    SELECT
+        series_id,
+        approx_percentile(yoy, 0.5) AS med,
+        count(yoy) AS n
+    FROM with_rolling
+    WHERE yoy IS NOT NULL
+      AND period_date BETWEEN DATE '2015-01-01' AND DATE '2024-12-31'
+    GROUP BY series_id
+    HAVING count(yoy) >= 12
+)
+, full_baseline AS (
+    SELECT
+        r.series_id,
+        m.med AS baseline_mean,
+        greatest(
+            1.4826 * approx_percentile(abs(r.yoy - m.med), 0.5),
+            CASE WHEN arbitrary(r.is_rate_or_pct) THEN 0.15 ELSE 0.5 END
+        ) AS baseline_sd,
+        m.n AS baseline_n,
+        'full_2015_2024' AS baseline_method
+    FROM with_rolling r
+    JOIN full_med m ON m.series_id = r.series_id
+    WHERE r.yoy IS NOT NULL
+      AND r.period_date BETWEEN DATE '2015-01-01' AND DATE '2024-12-31'
+    GROUP BY r.series_id, m.med, m.n
+)
+, baseline AS (
+    SELECT
+        f.series_id,
+        coalesce(t.baseline_mean, f.baseline_mean) AS baseline_mean,
+        coalesce(t.baseline_sd, f.baseline_sd) AS baseline_sd,
+        coalesce(t.baseline_n, f.baseline_n) AS baseline_n,
+        coalesce(t.baseline_method, f.baseline_method) AS baseline_method
+    FROM full_baseline f
+    LEFT JOIN trimmed_baseline t ON t.series_id = f.series_id
 )
 , scored AS (
     SELECT
         r.*,
         b.baseline_mean,
         b.baseline_sd,
+        b.baseline_method,
         (r.yoy - b.baseline_mean) / b.baseline_sd AS z_score,
         date_diff('month', r.period_date, gm.max_period_date) AS months_stale,
         row_number() OVER (PARTITION BY r.series_id ORDER BY r.period_date DESC) AS recency_rank
@@ -75,12 +137,22 @@ country_obs AS (
     LEFT JOIN baseline b ON b.series_id = r.series_id
     WHERE r.yoy IS NOT NULL
 )
+, latest_sign AS (
+    SELECT series_id, sign(z_score) AS cur_sign
+    FROM scored
+    WHERE recency_rank = 1
+)
 , streaks AS (
     SELECT
-        series_id,
-        count(*) FILTER (WHERE recency_rank <= 3 AND abs(z_score) >= 1.5) AS streak_months
-    FROM scored
-    GROUP BY series_id
+        s.series_id,
+        count(*) FILTER (
+            WHERE s.recency_rank <= 3
+              AND abs(s.z_score) >= 1.5
+              AND sign(s.z_score) = ls.cur_sign
+        ) AS streak_months
+    FROM scored s
+    JOIN latest_sign ls ON ls.series_id = s.series_id
+    GROUP BY s.series_id
 )
 SELECT
     s.series_id,
@@ -106,6 +178,7 @@ SELECT
     round(s.yoy - s.yoy_prev_6m, 2) AS accel_6m,
     round(s.baseline_mean, 2) AS baseline_mean,
     round(s.baseline_sd, 2) AS baseline_sd,
+    s.baseline_method,
     round(s.z_score, 2) AS z_score,
     coalesce(st.streak_months, 0) AS streak_months,
     CASE

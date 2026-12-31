@@ -66,13 +66,13 @@ function breakoutTakeaway(regimes) {
   ].filter(Boolean).join("; ");
   if (!breakouts.length) {
     return {
-      lead: `No current series broke out of its 2019-2024 range.`,
+      lead: `No current series broke out of its trimmed baseline range.`,
       detail: `The closest of ${scored.length} active scored series is ${describe(scored[0])}.${coverageNote ? ` (${capitalize(coverageNote)}.)` : ""}`
     };
   }
   const watched = flagged.length - breakouts.length;
   return {
-    lead: `${breakouts.length} of ${scored.length} active scored series broke out of the 2019-2024 range.`,
+    lead: `${breakouts.length} of ${scored.length} active scored series broke out of their trimmed baseline.`,
     detail: [
       `${breakouts.length > 3 ? "The largest moves are" : "Moved most:"} ${listOf(breakouts.slice(0, 3).map(describe))}.`,
       watched ? `${watched} more ${watched === 1 ? "is" : "are"} on watch.` : null,
