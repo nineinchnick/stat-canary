@@ -23,5 +23,9 @@ run_export sql/04-seasonal-momentum.sql web/src/data/momentum.json
 run_export sql/05-regional-pulse.sql web/src/data/regions.json
 run_export sql/06-global-macro.sql web/src/data/global_macro.json
 run_export sql/07-divergences.sql web/src/data/divergences.json
+run_export sql/08-software-economics.sql web/src/data/software_economics.json
+run_export sql/09-labor-micro.sql web/src/data/labor_micro.json
+run_export sql/10-physical-spillovers.sql web/src/data/physical_spillovers.json
+run_export sql/11-coasean-firm.sql web/src/data/coasean_firm.json
 
 ls -lh web/src/data/*.json

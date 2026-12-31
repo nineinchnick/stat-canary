@@ -27,6 +27,8 @@ country_obs AS (
     WHERE region_level = 'country'
       AND frequency IN ('M', 'Q')
       AND value IS NOT NULL
+      AND sector_group <> 'cohort'
+      AND indicator_code NOT IN ('lfs_emp_nace2d_cohort', 'lfs_occ_age', 'bop_ict_services', 'electricity_gen_mix', 'hotel_nights')
 )
 , global_max AS (
     SELECT max(period_date) AS max_period_date FROM country_obs
