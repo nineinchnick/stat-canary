@@ -94,5 +94,6 @@ SELECT
     'eurostat' AS source_api
 FROM lakehouse.canary.raw_sdmx
 WHERE dataset_code = 'isoc_ai_iaiu'
+  AND sector_code = 'TOTAL'
   AND value IS NOT NULL
 ORDER BY scope, year DESC, ai_pct DESC
