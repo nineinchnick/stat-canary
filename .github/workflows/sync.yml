@@ -34,8 +34,6 @@ jobs:
           java-version: 25
       - name: Pull file-based Iceberg warehouse from S3
         run: ./bin/s3-sync.sh pull
-      - name: Fetch Eurostat and OECD SDMX-CSV feeds
-        run: python3 ./bin/fetch-sdmx.py
       - name: Restore HTTP cache
         uses: actions/cache/restore@v6
         with:
@@ -44,9 +42,9 @@ jobs:
           restore-keys: http-cache-
       - name: Start Trino
         run: |
-          mkdir -p http-cache/dbw http-cache/bdl http-cache/transtat data/metastore data/staging/sdmx data/staging-meta
+          mkdir -p http-cache/dbw http-cache/bdl http-cache/transtat http-cache/eurostat http-cache/oecd data/metastore
           sudo chown -R 1000:1000 http-cache data
-          ./bin/run-trino.sh staging dbw bdl transtat
+          ./bin/run-trino.sh dbw bdl transtat eurostat oecd
       - name: Run Trino SQL sync
         env:
           SYNC_TRINO_URL: jdbc:trino://localhost:8080

@@ -111,6 +111,7 @@ SELECT
     CAST(current_timestamp AS timestamp(6)) AS ingested_at
 FROM lakehouse.canary.raw_bdl_wages
 WHERE value IS NOT NULL
+  AND value > 0
 
 UNION ALL
 

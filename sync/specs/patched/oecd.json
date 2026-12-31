@@ -1,0 +1,89 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "OECD SDMX-JSON REST API",
+    "version": "1.0"
+  },
+  "servers": [
+    {
+      "url": "https://sdmx.oecd.org/public/rest"
+    }
+  ],
+  "paths": {
+    "/data/{dataflow}/{series_key}": {
+      "get": {
+        "operationId": "getOecdData",
+        "parameters": [
+          {"name": "dataflow", "in": "path", "required": true, "schema": {"type": "string"}},
+          {"name": "series_key", "in": "path", "required": true, "schema": {"type": "string"}},
+          {"name": "startPeriod", "in": "query", "schema": {"type": "string"}},
+          {"name": "dimensionAtObservation", "in": "query", "schema": {"type": "string"}},
+          {"name": "format", "in": "query", "schema": {"type": "string"}}
+        ],
+        "responses": {
+          "200": {
+            "description": "SDMX-JSON dataset",
+            "content": {
+              "application/vnd.sdmx.data+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "dataSets": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "observations": {
+                                "type": "object",
+                                "additionalProperties": {
+                                  "type": "array",
+                                  "items": {"type": "number", "format": "double", "nullable": true}
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "structure": {
+                          "type": "object",
+                          "properties": {
+                            "dimensions": {
+                              "type": "object",
+                              "properties": {
+                                "observation": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "id": {"type": "string"},
+                                      "values": {
+                                        "type": "array",
+                                        "items": {
+                                          "type": "object",
+                                          "properties": {
+                                            "id": {"type": "string"},
+                                            "name": {"type": "string"}
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

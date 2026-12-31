@@ -8,7 +8,7 @@ Live dashboard: **https://nineinchnick.github.io/stat-canary/**
 
 1. **Keyless public ingestion (`.github/workflows/sync.yml`)**:
    - **GUS DBW, BDL, and TranStat**: queried directly in SQL through [`trino-openapi`](https://github.com/nineinchnick/trino-openapi) (`v2.5`) using merge-patched OpenAPI 3.0 specs in `sync/specs/` with native zero-based pagination (`pageStart: 0`, `lastPagePath`).
-   - **Eurostat & OECD**: fetched via keyless SDMX-CSV endpoints (`bin/fetch-sdmx.py`, Python 3 standard library only) and merged into Iceberg through a local Hive staging table.
+   - **Eurostat & OECD**: queried directly in pure Trino SQL through `trino-openapi` (`v2.5`) over Eurostat JSON-stat 2.0 (`sync/specs/patched/eurostat.json`) and OECD SDMX-JSON (`sync/specs/patched/oecd.json`)—no Python scripts or CSV staging needed.
    - **Anonymous rate-limit discipline**: DBW syncs in bounded `(variable, section, year)` batches (`SYNC_MAX_ITERATIONS=3`) every 3 hours, backfilling historical years automatically while staying safely inside GUS's anonymous quotas (`5/1s`, `100/15m`, `1,000/12h`, `10,000/7d`).
 2. **Glue-free Iceberg on S3 (`bin/s3-sync.sh`)**:
    - Uses Trino's local file-based Iceberg metastore (`catalog/lakehouse.properties`) synced to `s3://stat-canary-428825817873/iceberg/` via GitHub OIDC (`arn:aws:iam::428825817873:role/stat-canary-github`).
@@ -22,16 +22,13 @@ Live dashboard: **https://nineinchnick.github.io/stat-canary/**
 # 1. Pull existing Iceberg warehouse from S3 (optional on fresh local run)
 ./bin/s3-sync.sh pull
 
-# 2. Fetch Eurostat & OECD SDMX-CSV feeds
-python3 ./bin/fetch-sdmx.py
+# 2. Start Trino 484 with Iceberg + all five OpenAPI catalogs
+./bin/run-trino.sh dbw bdl transtat eurostat oecd
 
-# 3. Start Trino 484 with Iceberg + staging + GUS OpenAPI catalogs
-./bin/run-trino.sh staging dbw bdl transtat
-
-# 4. Run incremental sync (caps DBW to 3 batches for anonymous quota safety)
+# 3. Run incremental SQL-only sync (caps DBW to 3 batches for anonymous quota safety)
 SYNC_STEPS_DIR=sync/gus SYNC_MAX_ITERATIONS=3 ./bin/sync.sh
 
-# 5. Export JSON report datasets and preview the Observable Framework site
+# 4. Export JSON report datasets and preview the Observable Framework site
 ./bin/export-reports.sh
 cd web && npm ci && npm run dev
 ```

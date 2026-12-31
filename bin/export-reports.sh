@@ -12,12 +12,7 @@ run_export() {
     local out_file="$2"
     echo >&2 "[export] $sql_file -> $out_file"
     docker exec -i trino trino --catalog lakehouse --schema canary --output-format JSON < "$sql_file" \
-        | python3 -c '
-import json, sys
-rows = [json.loads(line) for line in sys.stdin if line.strip()]
-json.dump(rows, sys.stdout, ensure_ascii=False, separators=(",", ":"))
-sys.stdout.write("\n")
-' > "$out_file"
+        | jq -c -s '.' > "$out_file"
 }
 
 run_export sql/00-meta.sql web/src/data/meta.json

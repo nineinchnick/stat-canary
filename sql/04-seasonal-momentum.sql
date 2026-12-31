@@ -69,14 +69,28 @@ monthly_series AS (
     LEFT JOIN norm_factors f
       ON f.series_id = m.series_id AND f.cal_month = m.cal_month
 )
+, sa_avg AS (
+    SELECT
+        *,
+        CASE
+            WHEN count(sa_value) OVER (PARTITION BY series_id ORDER BY period_date ROWS BETWEEN 2 PRECEDING AND CURRENT ROW) = 3
+            THEN avg(sa_value) OVER (PARTITION BY series_id ORDER BY period_date ROWS BETWEEN 2 PRECEDING AND CURRENT ROW)
+        END AS sa_3m_avg,
+        CASE
+            WHEN count(sa_value) OVER (PARTITION BY series_id ORDER BY period_date ROWS BETWEEN 5 PRECEDING AND 3 PRECEDING) = 3
+            THEN avg(sa_value) OVER (PARTITION BY series_id ORDER BY period_date ROWS BETWEEN 5 PRECEDING AND 3 PRECEDING)
+        END AS prev_3m_avg
+    FROM sa
+)
 , momentum AS (
     SELECT
         *,
         CASE
-            WHEN lag(period_date, 3) OVER (PARTITION BY series_id ORDER BY period_date) = date_add('month', -3, period_date) THEN
+            WHEN lag(period_date, 5) OVER (PARTITION BY series_id ORDER BY period_date) = date_add('month', -5, period_date)
+             AND sa_3m_avg IS NOT NULL AND prev_3m_avg IS NOT NULL THEN
                 CASE
-                    WHEN is_rate_or_pct THEN (sa_value - lag(sa_value, 3) OVER (PARTITION BY series_id ORDER BY period_date)) * 4e0
-                    ELSE (power(sa_value / nullif(lag(sa_value, 3) OVER (PARTITION BY series_id ORDER BY period_date), 0), 4e0) - 1e0) * 100e0
+                    WHEN is_rate_or_pct THEN (sa_3m_avg - prev_3m_avg) * 4e0
+                    ELSE (power(sa_3m_avg / nullif(prev_3m_avg, 0), 4e0) - 1e0) * 100e0
                 END
         END AS saar_3m,
         CASE
@@ -87,7 +101,7 @@ monthly_series AS (
                         / nullif(lag(sa_value, 12) OVER (PARTITION BY series_id ORDER BY period_date), 0)
                 END
         END AS yoy_12m
-    FROM sa
+    FROM sa_avg
 )
 SELECT
     series_id,

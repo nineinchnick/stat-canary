@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
 #
 # Start Trino in a container called trino, listening on port 8080, and wait for it to be ready.
-# Always mounts the local file-based Iceberg catalog (lakehouse) and optional staging + OpenAPI catalogs:
-#   staging   - local Hive CSV catalog for SDMX staging files in data/staging
+# Always mounts the local file-based Iceberg catalog (lakehouse) and optional OpenAPI catalogs:
 #   dbw       - Statistics Poland DBW OpenAPI catalog
 #   bdl       - Statistics Poland BDL OpenAPI catalog
 #   transtat  - Statistics Poland TranStat OpenAPI catalog
+#   eurostat  - Eurostat Statistics JSON-stat 2.0 OpenAPI catalog
+#   oecd      - OECD SDMX-JSON OpenAPI catalog
 #
-# usage: bin/run-trino.sh [staging] [dbw] [bdl] [transtat]
+# usage: bin/run-trino.sh [dbw] [bdl] [transtat] [eurostat] [oecd]
 
 set -euo pipefail
 
@@ -38,7 +39,7 @@ function download_plugin() {
     fi
 }
 
-for dir in hive-cache http-cache http-cache/dbw http-cache/bdl http-cache/transtat data data/staging data/staging/sdmx data/staging-meta data/metastore; do
+for dir in hive-cache http-cache http-cache/dbw http-cache/bdl http-cache/transtat http-cache/eurostat http-cache/oecd data data/metastore; do
     if [ ! -d "$dir" ]; then
         mkdir -p "$dir"
     fi
@@ -64,12 +65,7 @@ args=(
 openapi_mounted=0
 for catalog in "$@"; do
     case "$catalog" in
-        staging)
-            args+=(
-                -v "$PWD/catalog/staging.properties:/etc/trino/catalog/staging.properties:ro"
-            )
-            ;;
-        dbw | bdl | transtat)
+        dbw | bdl | transtat | eurostat | oecd)
             if [ "$openapi_mounted" -eq 0 ]; then
                 download_plugin trino-openapi "$TRINO_OPENAPI_VERSION"
                 args+=(
@@ -84,7 +80,7 @@ for catalog in "$@"; do
             )
             ;;
         *)
-            echo >&2 "Unknown catalog: $catalog (expected staging, dbw, bdl, or transtat)"
+            echo >&2 "Unknown catalog: $catalog (expected dbw, bdl, transtat, eurostat, or oecd)"
             exit 1
             ;;
     esac

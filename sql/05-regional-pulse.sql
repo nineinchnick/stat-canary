@@ -18,6 +18,7 @@ reg AS (
     WHERE region_level = 'voivodeship'
       AND indicator_code = 'avg_gross_wage_it'
       AND value IS NOT NULL
+      AND value > 0
 )
 , medians AS (
     SELECT
