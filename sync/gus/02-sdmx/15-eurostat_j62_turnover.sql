@@ -1,4 +1,4 @@
--- Pure Trino SQL sync of Eurostat monthly computer programming turnover index (sts_setu_m, J62) via JSON-stat 2.0.
+-- Pure Trino SQL sync of Eurostat monthly services turnover indexes (sts_setu_m) across knowledge, BPO, and physical services.
 MERGE INTO lakehouse.canary.raw_sdmx t
 USING (
     WITH raw AS (
@@ -14,7 +14,7 @@ USING (
         WHERE dataset = 'sts_setu_m'
           AND geo = ARRAY['PL', 'DE', 'FR', 'CZ', 'SE', 'EU27_2020']
           AND indic_bt = ARRAY['NETTUR']
-          AND nace_r2 = ARRAY['J62']
+          AND nace_r2 = ARRAY['H', 'I', 'J62', 'J63', 'M69_M702', 'M71', 'M73', 'N78', 'N82']
           AND s_adj = 'SCA'
           AND unit = 'I21'
           AND since_time_period = '2021-01'
@@ -38,10 +38,26 @@ USING (
         CASE geo_code WHEN 'PL' THEN 'Poland' WHEN 'DE' THEN 'Germany' WHEN 'FR' THEN 'France' WHEN 'CZ' THEN 'Czechia' WHEN 'SE' THEN 'Sweden' WHEN 'EU27_2020' THEN 'EU27' ELSE geo_code END AS country_name,
         'services' AS domain,
         'services_turnover' AS indicator_code,
-        'Computer Programming Turnover Index (2021=100)' AS indicator_name,
+        'Services Turnover Index (2021=100)' AS indicator_name,
         nace_code AS sector_code,
-        'knowledge_ai' AS sector_group,
-        'Computer Programming & Consultancy (J62)' AS sector_name,
+        CASE
+            WHEN nace_code IN ('J62', 'J63', 'M69_M702', 'M71', 'M73') THEN 'knowledge_ai'
+            WHEN nace_code = 'H' THEN 'physical_industrial'
+            WHEN nace_code = 'I' THEN 'trade_hospitality'
+            ELSE 'other'
+        END AS sector_group,
+        CASE nace_code
+            WHEN 'J62' THEN 'Computer Programming & Consultancy (J62)'
+            WHEN 'J63' THEN 'Data Processing & Hosting (J63)'
+            WHEN 'M69_M702' THEN 'Legal, Accounting & Management (M69-70.2)'
+            WHEN 'M71' THEN 'Architecture & Engineering (M71)'
+            WHEN 'M73' THEN 'Advertising & Market Research (M73)'
+            WHEN 'N78' THEN 'Employment & Staffing Agencies (N78)'
+            WHEN 'N82' THEN 'Office Admin & BPO Support (N82)'
+            WHEN 'H' THEN 'Transportation & Storage (H)'
+            WHEN 'I' THEN 'Accommodation & Food (I)'
+            ELSE nace_code
+        END AS sector_name,
         'M' AS frequency,
         CAST(date_parse(period_str || '-01', '%Y-%m-%d') AS date) AS period_date,
         value,

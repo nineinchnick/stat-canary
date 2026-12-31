@@ -44,6 +44,8 @@ jobs:
           sudo chown -R 1000:1000 data
       - name: Start Trino (local Iceberg only)
         run: ./bin/run-trino.sh
+      - name: Ensure Iceberg tables exist before export
+        run: SYNC_STEPS=tables ./bin/sync.sh
       - name: Export SQL report datasets to JSON
         run: ./bin/export-reports.sh
       - name: Stop Trino

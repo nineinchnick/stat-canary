@@ -42,6 +42,15 @@ USING (
     FROM (VALUES (814, 807), (875, 143), (508, 143)) AS v(id_zmienna, id_przekroj)
     CROSS JOIN UNNEST(sequence(2022, year(current_date))) AS ty(y)
     CROSS JOIN UNNEST(sequence(247, 258)) AS tp(p)
+
+    UNION ALL
+
+    -- Priority 9: Quarterly YTD F-01 corporate ledger outlays (software 1466, external services 1418, wages 1486,
+    -- business trips 1253, materials/energy 1416, revenues 1273 on section 710; total Capex 1343 on section 1210)
+    SELECT v.id_zmienna, v.id_przekroj, y, p, 9
+    FROM (VALUES (1466, 710), (1418, 710), (1486, 710), (1253, 710), (1416, 710), (1273, 710), (1343, 1210)) AS v(id_zmienna, id_przekroj)
+    CROSS JOIN UNNEST(sequence(2022, year(current_date))) AS ty(y)
+    CROSS JOIN UNNEST(ARRAY[274, 275, 276, 277]) AS tp(p)
 ) s
 ON t.id_zmienna = s.id_zmienna
    AND t.id_przekroj = s.id_przekroj

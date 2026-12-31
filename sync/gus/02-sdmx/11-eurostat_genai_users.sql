@@ -1,31 +1,35 @@
--- Pure Trino SQL sync of Eurostat individuals using generative AI (isoc_ai_iaiu, 2025-2026) via JSON-stat 2.0.
+-- Pure Trino SQL sync of Eurostat individuals using generative AI by demographic/education/occupation cohort (isoc_ai_iaiu).
 MERGE INTO lakehouse.canary.raw_sdmx t
 USING (
     WITH raw AS (
         SELECT
             value AS val_map,
             status AS status_map,
+            dimension['ind_type'].category.index AS it_idx,
             dimension['indic_is'].category.index AS ind_idx,
             dimension['geo'].category.index AS geo_idx,
             dimension['time'].category.index AS time_idx,
+            cardinality(dimension['indic_is'].category.index) AS n_ind,
             cardinality(dimension['geo'].category.index) AS n_geo,
             cardinality(dimension['time'].category.index) AS n_time
         FROM eurostat.default.data
         WHERE dataset = 'isoc_ai_iaiu'
           AND geo = ARRAY['PL', 'DE', 'FR', 'CZ', 'SE', 'DK', 'NL', 'EU27_2020']
-          AND ind_type = 'IND_TOTAL'
+          AND ind_type = ARRAY['IND_TOTAL', 'ISCO_ICT', 'ISCO_ICTX', 'ISCO6_9', 'I5_8', 'I3_4', 'I0_2', 'Y16_24', 'Y25_34', 'M_Y25_34', 'F_Y25_34']
           AND indic_is = ARRAY['I_IUAI', 'I_IUAIWP']
           AND unit = 'PC_IND'
           AND since_time_period = '2025'
     ),
     unpacked AS (
         SELECT
+            it.code AS ind_type_code,
             i.code AS ind_code,
             g.code AS geo_code,
             tm.code AS period_str,
-            element_at(r.val_map, CAST((i.idx * r.n_geo + g.idx) * r.n_time + tm.idx AS varchar)) AS value,
-            element_at(r.status_map, CAST((i.idx * r.n_geo + g.idx) * r.n_time + tm.idx AS varchar)) AS obs_status
+            element_at(r.val_map, CAST(((it.idx * r.n_ind + i.idx) * r.n_geo + g.idx) * r.n_time + tm.idx AS varchar)) AS value,
+            element_at(r.status_map, CAST(((it.idx * r.n_ind + i.idx) * r.n_geo + g.idx) * r.n_time + tm.idx AS varchar)) AS obs_status
         FROM raw r
+        CROSS JOIN UNNEST(map_entries(r.it_idx)) AS it(code, idx)
         CROSS JOIN UNNEST(map_entries(r.ind_idx)) AS i(code, idx)
         CROSS JOIN UNNEST(map_entries(r.geo_idx)) AS g(code, idx)
         CROSS JOIN UNNEST(map_entries(r.time_idx)) AS tm(code, idx)
@@ -46,9 +50,22 @@ USING (
             WHEN 'I_IUAIWP' THEN 'Individuals Using Generative AI at Work'
             ELSE ind_code
         END AS indicator_name,
-        'TOTAL' AS sector_code,
-        'total' AS sector_group,
-        'All Individuals (16-74)' AS sector_name,
+        CASE WHEN ind_type_code = 'IND_TOTAL' THEN 'TOTAL' ELSE ind_type_code END AS sector_code,
+        CASE WHEN ind_type_code = 'IND_TOTAL' THEN 'total' ELSE 'cohort' END AS sector_group,
+        CASE ind_type_code
+            WHEN 'IND_TOTAL' THEN 'All Individuals (16-74)'
+            WHEN 'ISCO_ICT' THEN 'ICT Professionals'
+            WHEN 'ISCO_ICTX' THEN 'Non-ICT Professionals'
+            WHEN 'ISCO6_9' THEN 'Manual & Plant Workers'
+            WHEN 'I5_8' THEN 'High Education'
+            WHEN 'I3_4' THEN 'Medium Education'
+            WHEN 'I0_2' THEN 'Low Education'
+            WHEN 'Y16_24' THEN 'Youth (16-24)'
+            WHEN 'Y25_34' THEN 'Young Adults (25-34)'
+            WHEN 'M_Y25_34' THEN 'Men (25-34)'
+            WHEN 'F_Y25_34' THEN 'Women (25-34)'
+            ELSE ind_type_code
+        END AS sector_name,
         'A' AS frequency,
         CAST(date_parse(period_str || '-01-01', '%Y-%m-%d') AS date) AS period_date,
         value,

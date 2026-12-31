@@ -14,7 +14,7 @@ USING (
           AND geo = ARRAY['FR', 'CZ', 'SE', 'EU27_2020']
           AND s_adj = 'SA'
           AND age = ARRAY['TOTAL', 'Y_LT25']
-          AND sex = 'T'
+          AND sex = ARRAY['T']
           AND unit = 'PC_ACT'
           AND since_time_period = '2014-01'
     ),
