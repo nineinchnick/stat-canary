@@ -62,7 +62,7 @@ Every number on this site comes from a query in the repository: **[github.com/ni
 
 | Page                                     | Exported files & SQL                                                                                                                                                                                                                                |
 | ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [Canary Radar](./)                       | [`01-regime-shift-scanner.sql`](https://github.com/nineinchnick/stat-canary/blob/main/sql/01-regime-shift-scanner.sql), [`00-meta.sql`](https://github.com/nineinchnick/stat-canary/blob/main/sql/00-meta.sql)                                      |
+| [Canary Radar](./)                       | [`07-divergences.sql`](https://github.com/nineinchnick/stat-canary/blob/main/sql/07-divergences.sql), [`01-regime-shift-scanner.sql`](https://github.com/nineinchnick/stat-canary/blob/main/sql/01-regime-shift-scanner.sql), [`00-meta.sql`](https://github.com/nineinchnick/stat-canary/blob/main/sql/00-meta.sql) |
 | [Major Economies](./global)              | [`06-global-macro.sql`](https://github.com/nineinchnick/stat-canary/blob/main/sql/06-global-macro.sql)                                                                                                                                              |
 | [AI & Labor Shift](./ai-labor)           | [`02-ai-adoption.sql`](https://github.com/nineinchnick/stat-canary/blob/main/sql/02-ai-adoption.sql), [`03-labor-sectors.sql`](https://github.com/nineinchnick/stat-canary/blob/main/sql/03-labor-sectors.sql)                                    |
 | [Inflections & Real Economy](./momentum) | [`04-seasonal-momentum.sql`](https://github.com/nineinchnick/stat-canary/blob/main/sql/04-seasonal-momentum.sql)                                                                                                                                    |
@@ -129,5 +129,5 @@ The connector paces requests at 0.4 requests per second while each scheduled run
 - [Statistics Poland DBW](https://dbw.stat.gov.pl/), the knowledge databases API
 - [Statistics Poland BDL](https://bdl.stat.gov.pl/), the Local Data Bank
 - [TranStat](https://api-transtat.stat.gov.pl/apidocs/index.html), experimental transport statistics
-- [Eurostat](https://ec.europa.eu/eurostat/), including `isoc_eb_ai` and the job vacancy statistics
+- [Eurostat](https://ec.europa.eu/eurostat/), including `jvs_q_r21`, `isoc_e_aits`, `isoc_ai_iaiu`, `lfsq_egan22d`, `sts_rb_q`, `sts_sepr_m`, `sts_setu_m`, and `isoc_eb_ai`
 - [OECD Data Explorer](https://data-explorer.oecd.org/), including composite leading indicators

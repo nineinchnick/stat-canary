@@ -4,12 +4,12 @@ title: AI & Labor Shift
 
 ```js
 import {rankedBars, trendChart} from "./components/charts.js";
-import {changeUnit, formatChange, formatPeriod, formatValue, isNumber, unitName, withDates} from "./components/format.js";
+import {changeUnit, formatChange, formatNumber, formatPeriod, formatValue, isNumber, unitName, withDates} from "./components/format.js";
 import {aiLaborTakeaways} from "./components/insights.js";
 import {sectorLabel} from "./components/labels.js";
 import {aiTypes, isInformationTechnology, isManufacturing, isTotalEntity, isTotalSector, latestYear} from "./components/selectors.js";
 import {countryName, sectorGroups, sourceName} from "./components/theme.js";
-import {chartData, legend, provenance, takeaways} from "./components/ui.js";
+import {chartData, dataTable, legend, provenance, takeaways} from "./components/ui.js";
 ```
 
 ```js
@@ -20,26 +20,188 @@ const labor = FileAttachment("data/labor_sectors.json").json().then(withDates);
 
 # Who uses AI, and does hiring change there first?
 
-<p class="standfirst">AI adoption by sector, next to wages and vacancies in the same parts of the economy. The page shows both sides and leaves the causal claim to you.</p>
+<p class="standfirst">Enterprise AI depth, individual GenAI uptake, B2B contractor headcount, division-62 wage skew, and European IT vacancies side by side.</p>
 
 ${provenance(meta)}
 
 <div>${takeaways("Key takeaways", aiLaborTakeaways({adoption, labor}))}</div>
 
-## The pattern to look for
+<h2 id="ai-depth">AI adoption depth &amp; individual GenAI use</h2>
 
-The **AI-leverage signature**, also called seniorization, has three parts in the same sector:
-
-1. **Heavy AI adoption.** Many firms in the sector use AI.
-2. **Falling vacancies.** Firms post fewer jobs, and junior roles go first.
-3. **Resilient wages.** Pay holds up, because firms keep and reward senior staff who direct the AI.
-
-One part alone means little. In an ordinary downturn, vacancies and wage growth both weaken. In a boom, both rise. Falling vacancies with firm wages are the unusual combination. Average pay also rises when junior jobs disappear, so a higher average does not prove that anyone got a raise.
-
-## Enterprise AI adoption
+Headline "any AI" surveys bundle a single chatbot license with multi-system production deployment. Eurostat `isoc_e_aits` separates firms using 1, 2+, and 3+ AI technologies under NACE Rev. 2.1, while `isoc_ai_iaiu` tracks individual generative AI adoption (including at work).
 
 ```js
-const types = aiTypes(adoption);
+const depthRows = adoption.filter((row) => row.scope === "eu_ai_depth");
+const depthYear = latestYear(depthRows);
+const depthTierInput = Inputs.radio(
+  ["Any AI (NACE 2.1)", "2+ AI technologies", "3+ AI technologies"],
+  {label: "Enterprise AI tier", value: "3+ AI technologies"}
+);
+const genaiRows = adoption.filter((row) => row.scope === "eu_genai_users");
+const genaiYear = latestYear(genaiRows);
+const genaiKindInput = Inputs.radio(
+  ["GenAI users (all individuals)", "GenAI users (at work)"],
+  {label: "Individual GenAI scope", value: "GenAI users (all individuals)"}
+);
+const depthTier = Generators.input(depthTierInput);
+const genaiKind = Generators.input(genaiKindInput);
+```
+
+<div class="filters">${depthTierInput}${genaiKindInput}</div>
+
+```js
+const depthSlice = depthRows.filter((row) => row.year === depthYear && row.ai_type === depthTier);
+const depthEu = depthSlice.find((row) => row.entity_code === "EU27");
+const genaiSlice = genaiRows.filter((row) => row.year === genaiYear && row.ai_type === genaiKind);
+const genaiEu = genaiSlice.find((row) => row.entity_code === "EU27");
+const adoptionColumns = {
+  columns: ["entity_name", "entity_code", "year", "ai_pct", "ai_type", "source_api"],
+  header: {entity_name: "Name", entity_code: "Code", year: "Year", ai_pct: "Share", ai_type: "Measure", source_api: "Source"},
+  format: {year: String, ai_pct: (value) => formatValue(value, "pct"), source_api: sourceName}
+};
+```
+
+<div class="grid grid-cols-2">
+  <div class="card">
+    <h2>${depthTier}, ${depthYear}</h2>
+    <h3>Share of enterprises (10+ staff) in Europe. Source: Eurostat isoc_e_aits.</h3>
+    <div class="chart">${resize((width) => rankedBars(depthSlice, {
+      width,
+      y: "entity_name",
+      x: "ai_pct",
+      color: (row) => (row.entity_code === "POL" ? "var(--canary)" : row.entity_code === "EU27" ? "var(--reference)" : "var(--blue)"),
+      formatX: (value) => formatValue(value, "pct"),
+      reference: depthEu && {value: depthEu.ai_pct, label: `EU27 ${formatValue(depthEu.ai_pct, "pct")}`}
+    }))}</div>
+    ${chartData(depthSlice, {...adoptionColumns, filename: "stat-canary-ai-depth"})}
+  </div>
+  <div class="card">
+    <h2>${genaiKind}, ${genaiYear}</h2>
+    <h3>Share of individuals aged 16-74. Source: Eurostat isoc_ai_iaiu.</h3>
+    <div class="chart">${resize((width) => rankedBars(genaiSlice, {
+      width,
+      y: "entity_name",
+      x: "ai_pct",
+      color: (row) => (row.entity_code === "POL" ? "var(--canary)" : row.entity_code === "EU27" ? "var(--reference)" : "var(--aqua)"),
+      formatX: (value) => formatValue(value, "pct"),
+      reference: genaiEu && {value: genaiEu.ai_pct, label: `EU27 ${formatValue(genaiEu.ai_pct, "pct")}`}
+    }))}</div>
+    ${chartData(genaiSlice, {...adoptionColumns, filename: "stat-canary-genai-users"})}
+  </div>
+</div>
+
+<h2 id="contractor-shift">Poland's contractor shift &amp; IT firm formation</h2>
+
+GUS enterprise payroll covers firms with 10+ employees and misses Poland's large B2B software contractor base. Pairing Eurostat's Labour Force Survey (`lfsq_egan22d`, division J62) with GUS enterprise payroll (`J`) and quarterly IT business registrations (`sts_rb_q`) exposes both sides.
+
+```js
+const contractorCompare = [
+  ...labor
+    .filter((row) => row.source_api === "eurostat" && row.country_code === "POL" && row.indicator_code === "lfs_emp_nace2d" && row.sector_code === "J62" && isNumber(row.value))
+    .map((row) => ({...row, line_key: "LFS J62 total (incl. B2B)"})),
+  ...labor
+    .filter((row) => row.source_api === "dbw" && row.country_code === "POL" && row.indicator_code === "employment" && row.sector_code === "J" && isNumber(row.value))
+    .map((row) => ({...row, line_key: "GUS payroll (section J, 10+ firms)"}))
+];
+const firmBirths = labor.filter((row) => row.source_api === "eurostat" && row.indicator_code === "firm_registrations" && row.sector_code === "J" && ["POL", "DEU", "EU27"].includes(row.country_code) && isNumber(row.value));
+const birthColors = new Map([["POL", "var(--canary)"], ["EU27", "var(--reference)"], ["DEU", "var(--blue)"]]);
+```
+
+<div class="grid grid-cols-2">
+  <div class="card">
+    <h2>Poland IT headcount: LFS J62 vs GUS payroll</h2>
+    <h3>Thousands of workers. LFS covers self-employed and B2B contractors; payroll covers 10+ employee firms only.</h3>
+    ${resize((width) => trendChart(contractorCompare, {
+      width,
+      height: 320,
+      y: "value",
+      series: (row) => row.line_key,
+      name: (key) => key,
+      color: (key) => (key.startsWith("LFS") ? "var(--canary)" : "var(--blue)"),
+      isFocus: () => true,
+      frequency: "Q",
+      formatY: (value) => `${formatNumber(value, 0)}k`
+    }))}
+  </div>
+  <div class="card">
+    <h2>New IT firm registrations (section J)</h2>
+    <h3>Seasonally adjusted index, 2021 = 100. Source: Eurostat sts_rb_q.</h3>
+    ${resize((width) => trendChart(firmBirths, {
+      width,
+      height: 320,
+      y: "value",
+      series: (row) => row.country_code,
+      name: countryName,
+      color: (code) => birthColors.get(code) ?? "var(--context)",
+      isFocus: () => true,
+      reference: {value: 100, label: "2021 = 100"},
+      frequency: "Q",
+      formatY: (value) => formatNumber(value, 0)
+    }))}
+  </div>
+</div>
+
+<h2 id="div62-pay-skew">Programming pay skew: mean vs median wages (PKD 2025)</h2>
+
+If AI reduces junior payroll hiring while rewarding senior staff, mean wages pull further above the median. GUS DBW publishes monthly national-economy mean (`1713`) and median (`1714`) wages by NACE Rev. 2.1 division across all firms.
+
+```js
+const divMeans = labor.filter((row) => row.source_api === "dbw" && row.indicator_code === "nat_mean_wage" && isNumber(row.value));
+const divMeds = labor.filter((row) => row.source_api === "dbw" && row.indicator_code === "nat_median_wage" && isNumber(row.value));
+const latestDivDate = d3.max(divMeans, (row) => row.date);
+const medBySector = new Map(divMeds.filter((row) => +row.date === +latestDivDate).map((row) => [row.sector_code, row.value]));
+const divSkewRows = divMeans
+  .filter((row) => +row.date === +latestDivDate && isNumber(medBySector.get(row.sector_code)))
+  .map((row) => {
+    const median = medBySector.get(row.sector_code);
+    const ratio = row.value / median;
+    return {
+      sector_code: row.sector_code,
+      sector_name: row.sector_name,
+      mean_pln: row.value,
+      median_pln: median,
+      ratio,
+      skew_pct: (ratio - 1) * 100
+    };
+  })
+  .sort((a, b) => b.skew_pct - a.skew_pct);
+const totalSkew = divSkewRows.find((row) => row.sector_code === "TOTAL");
+```
+
+<div class="grid grid-cols-2">
+  <div class="card">
+    <h2>Mean-above-median pay skew${latestDivDate ? `, ${formatPeriod(latestDivDate)}` : ""}</h2>
+    <h3>Percent by which mean gross wage exceeds median gross wage (NACE Rev. 2.1 divisions).</h3>
+    <div class="chart">${resize((width) => rankedBars(divSkewRows, {
+      width,
+      y: "sector_name",
+      x: "skew_pct",
+      color: (row) => (row.sector_code === "62" ? "var(--canary)" : row.sector_code === "TOTAL" ? "var(--reference)" : "var(--blue)"),
+      formatX: (value) => `+${formatNumber(value, 1)}%`,
+      reference: totalSkew && {value: totalSkew.skew_pct, label: `Economy +${formatNumber(totalSkew.skew_pct, 1)}%`}
+    }))}</div>
+  </div>
+  <div class="card">
+    <h2>Division wage levels${latestDivDate ? `, ${formatPeriod(latestDivDate)}` : ""}</h2>
+    <h3>Monthly gross wages across all firms in Poland (GUS DBW 1713 &amp; 1714).</h3>
+    ${dataTable(divSkewRows, {
+      columns: ["sector_name", "mean_pln", "median_pln", "ratio"],
+      header: {sector_name: "Division", mean_pln: "Mean (PLN)", median_pln: "Median (PLN)", ratio: "Mean / Median"},
+      format: {
+        mean_pln: (v) => formatValue(v, "PLN"),
+        median_pln: (v) => formatValue(v, "PLN"),
+        ratio: (v) => `${formatNumber(v, 2)}x`
+      },
+      height: 340
+    })}
+  </div>
+</div>
+
+## Enterprise AI adoption by Polish sector
+
+```js
+const sectorAndEuAdoption = adoption.filter((row) => row.scope === "poland_sector" || row.scope === "eu_country");
+const types = aiTypes(sectorAndEuAdoption);
 const typeInput = Inputs.select(types, {label: "AI technology"});
 const comparedInput = Inputs.select(
   [...new Map(adoption.filter((row) => row.scope === "eu_country" && row.entity_code !== "POL").map((row) => [row.entity_code, row.entity_name]))]
@@ -54,7 +216,7 @@ const compared = Generators.input(comparedInput);
 <div class="filters">${typeInput}${comparedInput}</div>
 
 ```js
-const adoptionOfType = adoption.filter((row) => row.ai_type === type);
+const adoptionOfType = sectorAndEuAdoption.filter((row) => row.ai_type === type);
 const allSectorRows = adoptionOfType.filter((row) => row.scope === "poland_sector");
 const sectorYear = latestYear(allSectorRows);
 const sectorRows = allSectorRows.filter((row) => row.year === sectorYear);
@@ -64,18 +226,12 @@ const europe = adoptionOfType
   .map((row) => ({...row, date: new Date(Date.UTC(row.year, 0)), frequency: "A"}));
 const europeNames = new Map(europe.map((row) => [row.entity_code, row.entity_name]));
 const europeFocus = new Map([["POL", "var(--canary)"], [compared, "var(--blue)"]]);
-const adoptionColumns = {
-  columns: ["entity_name", "entity_code", "year", "ai_pct", "ai_type", "source_api"],
-  header: {entity_name: "Name", entity_code: "Code", year: "Year", ai_pct: "Share", ai_type: "Technology", source_api: "Source"},
-  format: {year: String, ai_pct: (value) => formatValue(value, "pct"), source_api: sourceName}
-};
 ```
 
 <div class="grid grid-cols-2">
   <div class="card">
     <h2>Poland by sector${sectorRows.length ? `, ${sectorYear}` : ""}</h2>
     <h3>Share of enterprises using AI, percent. Sections follow NACE Rev. 2.1. Source: GUS DBW.</h3>
-    <p class="reading"><strong>How to read.</strong> Bars beyond the dashed line use AI more than the average firm. In this 2026 classification, K means IT and telecoms. In older data, K means finance and J means IT, so match names, not letters.</p>
     <div class="chart">${resize((width) => rankedBars(sectorRows, {
       width,
       y: "entity_name",
@@ -88,9 +244,8 @@ const adoptionColumns = {
     ${chartData(sectorRows, {...adoptionColumns, filename: "stat-canary-ai-poland-sectors"})}
   </div>
   <div class="card">
-    <h2>EU trajectory</h2>
-    <h3>Share of enterprises using AI, percent. Gray lines are the other EU countries. Source: Eurostat isoc_eb_ai.</h3>
-    <p class="reading"><strong>How to read.</strong> A steeper line means faster adoption. If the distance between two lines grows, the country behind is falling further behind.</p>
+    <h2>EU trajectory (NACE Rev. 2)</h2>
+    <h3>Share of enterprises using AI, percent. Source: Eurostat isoc_eb_ai (2021-2025).</h3>
     ${resize((width) => trendChart(europe, {
       width,
       height: 420,
@@ -107,8 +262,6 @@ const adoptionColumns = {
     ${chartData(europe, {...adoptionColumns, filename: "stat-canary-ai-eu"})}
   </div>
 </div>
-
-<div class="callout"><p>Do not chain the two charts. The sector chart uses the national release and NACE Rev. 2.1, while the EU chart uses Eurostat's harmonized survey. A jump between the last Eurostat year and the national figure can come from the source change.</p></div>
 
 ## Wages and vacancies in Poland
 
@@ -137,7 +290,6 @@ const isRelettered = new Set(nationalRows.map((row) => row.classification_versio
 <div class="card">
   <h2>${nationalIndicators.get(nationalIndicator) ?? "Wages and vacancies"} by sector</h2>
   <h3>${measure === "value" ? `Level, ${unitName(nationalRows[0]?.unit)}` : "Percent change on the same period a year earlier"}. Color shows the sector group.</h3>
-  <p class="reading"><strong>How to read.</strong> Compare the thick lines with the total. If knowledge sectors keep wage growth above the total while their employment or vacancies fall, that is the signature. Switch the indicator above to check each part.</p>
   ${legend(groups.map((group) => sectorGroups.get(group)))}
   ${resize((width) => trendChart(nationalRows, {
     width,
@@ -167,9 +319,9 @@ const isRelettered = new Set(nationalRows.map((row) => row.classification_versio
   })}
 </div>
 
-<div class="callout"><p><strong>Section letters changed in 2026.</strong> Vacancy and AI tables moved from NACE Rev. 2 to Rev. 2.1. IT and telecoms moved from J to K, finance from K to L, and professional services from M to N. Section J now covers only publishing and broadcasting. The chart breaks lines at the change instead of joining letters that mean different things. See the <a href="./methodology#nace-rev-2-to-rev-2-1">mapping</a>.</p></div>
+<div class="callout"><p><strong>Section letters changed in 2026.</strong> Vacancy, AI, and national-economy division wage tables moved from NACE Rev. 2 to Rev. 2.1. IT and telecoms moved from J to K, finance from K to L, and professional services from M to N. Section J now covers only publishing and broadcasting. See the <a href="./methodology#nace-rev-2-to-rev-2-1">mapping</a>.</p></div>
 
-## Job vacancy rates across Europe
+<h2 id="european-vacancies">Job vacancy rates across Europe</h2>
 
 ```js
 const comparisonSectors = new Map([
@@ -197,8 +349,6 @@ const selectedRates = vacancyRates.filter((row) => vacancySelection.includes(row
 ```
 
 Quarterly job vacancy rate from Eurostat `jvs_q_r21` (NACE Rev. 2.1): vacancies as a percent of all posts, filled and vacant. All panels share one scale, so heights compare across countries.
-
-<p class="reading"><strong>How to read.</strong> When all lines fall together, the whole economy is cooling. When the IT line falls faster than the total, demand for IT staff is weakening on its own.</p>
 
 ${legend([...comparisonSectors.values()])}
 

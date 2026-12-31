@@ -27,6 +27,40 @@ export function tile({label, value, note, chart}) {
   </div>`;
 }
 
+export function canaryCard(card) {
+  return html`<article class=${`canary-card canary-tone-${card.tone ?? "neutral"}`}>
+    <div class="canary-head">
+      <span class=${`badge canary-verdict canary-verdict-${card.tone ?? "neutral"}`}>${card.verdict}</span>
+      <span class="period">${card.period_label}</span>
+    </div>
+    <h3><a href=${card.page_link}>${card.title}</a></h3>
+    <div class="canary-metrics">
+      <div>
+        <span class="tile-label">${card.primary_label}</span>
+        <strong class="canary-metric-val">${card.primary_value}</strong>
+      </div>
+      <div>
+        <span class="tile-label">${card.comparison_label}</span>
+        <strong class="canary-metric-val">${card.comparison_value}</strong>
+      </div>
+    </div>
+    <p class="canary-spread">${card.spread_label}</p>
+    <p class="canary-summary">${card.summary}</p>
+    <p class="canary-caveat"><strong>Check:</strong> ${card.counterevidence}</p>
+    <a class="canary-link" href=${card.page_link}>Inspect underlying series →</a>
+  </article>`;
+}
+
+export function coverageStrip([meta]) {
+  if (!meta) return html`<span></span>`;
+  return html`<div class="coverage-strip">
+    <span><strong>Warehouse coverage:</strong> ${formatNumber(meta.series_count, 0)} series</span>
+    <span>${formatNumber(meta.observation_count, 0)} observations</span>
+    <span>${formatNumber(meta.country_count, 0)} countries</span>
+    <span>Latest observation: ${formatPeriodText(meta.latest_period)}</span>
+  </div>`;
+}
+
 export function takeaways(title, items) {
   const known = items.filter(Boolean);
   if (!known.length) return html`<span></span>`;

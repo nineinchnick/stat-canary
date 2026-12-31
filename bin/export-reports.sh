@@ -22,5 +22,6 @@ run_export sql/03-labor-sectors.sql web/src/data/labor_sectors.json
 run_export sql/04-seasonal-momentum.sql web/src/data/momentum.json
 run_export sql/05-regional-pulse.sql web/src/data/regions.json
 run_export sql/06-global-macro.sql web/src/data/global_macro.json
+run_export sql/07-divergences.sql web/src/data/divergences.json
 
 ls -lh web/src/data/*.json
