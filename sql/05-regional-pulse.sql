@@ -1,6 +1,7 @@
 -- Poland 16-voivodeship IT & Comms monthly gross wages (GUS BDL P2687, 2020-2026) and tech-hub spread.
+-- Uses exact 12-month calendar join so missing years never produce multi-year fake YoY jumps.
 WITH
-reg AS (
+raw_reg AS (
     SELECT
         region_code,
         region_name,
@@ -11,14 +12,24 @@ reg AS (
         month(period_date) AS month,
         period_date,
         value,
-        unit,
-        (value - lag(value, 1) OVER (PARTITION BY region_code, month(period_date) ORDER BY year(period_date))) * 100e0
-            / nullif(lag(value, 1) OVER (PARTITION BY region_code, month(period_date) ORDER BY year(period_date)), 0) AS yoy_pct
+        unit
     FROM lakehouse.canary.observations
     WHERE region_level = 'voivodeship'
       AND indicator_code = 'avg_gross_wage_it'
       AND value IS NOT NULL
       AND value > 0
+)
+, reg AS (
+    SELECT
+        c.*,
+        CASE
+            WHEN p.value IS NULL THEN NULL
+            ELSE (c.value - p.value) * 100e0 / nullif(p.value, 0)
+        END AS yoy_pct
+    FROM raw_reg c
+    LEFT JOIN raw_reg p
+      ON p.region_code = c.region_code
+     AND p.period_date = date_add('month', -12, c.period_date)
 )
 , medians AS (
     SELECT

@@ -91,7 +91,7 @@ const scanned = regimes.map((row) => ({
 const searchInput = Inputs.search(scanned, {label: "Search", placeholder: "Indicator, country, sector"});
 const countryInput = Inputs.select([null, ...new Set(regimes.map((row) => row.country_code))].sort((a, b) => (a === null ? -1 : b === null ? 1 : countryName(a).localeCompare(countryName(b)))), {label: "Country", format: (code) => (code === null ? "All countries" : countryName(code))});
 const domainInput = Inputs.select([null, ...[...new Set(regimes.map((row) => row.domain))].sort()], {label: "Domain", format: (domain) => (domain === null ? "All domains" : domainName(domain))});
-const statusInput = Inputs.checkbox(["Breakout", "Watch", "Normal"], {label: "Status", value: ["Breakout", "Watch", "Normal"]});
+const statusInput = Inputs.checkbox(["Breakout", "Watch", "Normal", "No baseline", "Stale"], {label: "Status", value: ["Breakout", "Watch", "Normal"]});
 const found = Generators.input(searchInput);
 const country = Generators.input(countryInput);
 const domain = Generators.input(domainInput);

@@ -12,7 +12,7 @@ export function isInformationTechnology(row) {
 }
 
 export function isTotalEntity(row) {
-  return /^(_?T|TOTAL|B-S.*)$/i.test(row.entity_code) || /^(total|overall|all )/i.test(row.entity_name);
+  return /^(_?T|TOTAL|B-[ST].*)$/i.test(row.entity_code) || /^(total|overall|all )/i.test(row.entity_name);
 }
 
 export function aiTypes(rows) {
