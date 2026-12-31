@@ -15,5 +15,6 @@ CREATE TABLE IF NOT EXISTS lakehouse.canary.raw_sdmx (
     unit             varchar,
     is_rate_or_pct   boolean,
     higher_is_better boolean,
-    synced_at        timestamp(6)
+    synced_at        timestamp(6),
+    obs_status       varchar
 );

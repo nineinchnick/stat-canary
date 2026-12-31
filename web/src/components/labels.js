@@ -49,6 +49,7 @@ const sectors = new Map([
 
 const sectorsRev21 = new Map([
   ...sharedSectors,
+  ["B-T", "All business"],
   ["J", "Publishing & media"],
   ["K", "IT & telecoms"],
   ["L", "Finance"],
@@ -111,5 +112,5 @@ function sectorCode(row) {
 /** Only the GUS vacancy tables moved to NACE Rev. 2.1 among the scanned series, and scanner rows carry no classification. */
 function usesRev21(row) {
   if (row.classification_version) return row.classification_version === "NACE_2_1";
-  return /NACE 2\.1/.test(row.sector_name) || (row.source_api === "dbw" && row.indicator_code === "vacancies");
+  return /NACE 2\.1/.test(row.sector_name) || /:r21:/.test(row.series_id) || (row.source_api === "dbw" && row.indicator_code === "vacancies");
 }

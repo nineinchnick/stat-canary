@@ -1,17 +1,51 @@
 -- Rebuild canonical normalized Iceberg table lakehouse.canary.observations from raw tables.
--- Handles DBW suppressed values (id_brak_wartosci=38 -> NULL already applied on ingest) and
--- NACE Rev. 2 vs Rev. 2.1 harmonization via explicit classification_version + sector_group.
-INSERT INTO lakehouse.canary.observations
--- 1. Eurostat + OECD SDMX observations
-SELECT
-    source_api || ':' || indicator_code || ':' || country_code || ':' || sector_code AS series_id,
+-- Preserves classification_version in series_id, passes through Eurostat obs_status break flags,
+-- normalizes DBW suppressed 0.0 -> NULL (on ingest), filters BDL suppressed 0 wages, and maps
+-- NACE Rev. 2 section N (Admin & Support) to 'other' instead of knowledge_ai.
+INSERT INTO lakehouse.canary.observations (
+    series_id,
     source_api,
     country_code,
     country_name,
     domain,
     indicator_code,
     indicator_name,
-    CASE WHEN indicator_code = 'vacancy_rate' THEN 'NACE_2' ELSE 'NONE' END AS classification_version,
+    classification_version,
+    sector_code,
+    sector_group,
+    sector_name,
+    region_code,
+    region_level,
+    region_name,
+    frequency,
+    period_date,
+    value,
+    unit,
+    is_rate_or_pct,
+    higher_is_better,
+    obs_status,
+    ingested_at
+)
+-- 1. Eurostat + OECD SDMX observations
+SELECT
+    source_api || ':' || indicator_code || ':' || country_code || ':'
+        || CASE
+               WHEN dataset_code IN ('jvs_q_r21', 'isoc_e_aits') THEN 'r21:'
+               WHEN dataset_code = 'jvs_q_nace2' THEN 'r2:'
+               ELSE ''
+           END
+        || sector_code AS series_id,
+    source_api,
+    country_code,
+    country_name,
+    domain,
+    indicator_code,
+    indicator_name,
+    CASE
+        WHEN dataset_code IN ('jvs_q_r21', 'isoc_e_aits') THEN 'NACE_2_1'
+        WHEN dataset_code IN ('jvs_q_nace2', 'lfsq_egan22d', 'sts_rb_q', 'sts_sepr_m', 'sts_setu_m') THEN 'NACE_2'
+        ELSE 'NONE'
+    END AS classification_version,
     sector_code,
     sector_group,
     sector_name,
@@ -24,6 +58,7 @@ SELECT
     unit,
     is_rate_or_pct,
     higher_is_better,
+    obs_status,
     CAST(current_timestamp AS timestamp(6)) AS ingested_at
 FROM lakehouse.canary.raw_sdmx
 WHERE value IS NOT NULL
@@ -52,13 +87,14 @@ SELECT
     'vehicles' AS unit,
     false AS is_rate_or_pct,
     true AS higher_is_better,
+    CAST(NULL AS varchar) AS obs_status,
     CAST(current_timestamp AS timestamp(6)) AS ingested_at
 FROM lakehouse.canary.raw_transtat_vehicles
 WHERE trucks_over_12t IS NOT NULL
 
 UNION ALL
 
--- 3. GUS TranStat total maritime port cargo (import + export kt, monthly)
+-- 3. GUS TranStat total maritime port cargo (import + export, monthly)
 SELECT
     'transtat:port_cargo_kt:POL:H' AS series_id,
     'transtat' AS source_api,
@@ -80,6 +116,7 @@ SELECT
     'kt' AS unit,
     false AS is_rate_or_pct,
     true AS higher_is_better,
+    CAST(NULL AS varchar) AS obs_status,
     CAST(current_timestamp AS timestamp(6)) AS ingested_at
 FROM lakehouse.canary.raw_transtat_port_cargo
 GROUP BY period_date
@@ -108,6 +145,7 @@ SELECT
     'PLN' AS unit,
     false AS is_rate_or_pct,
     true AS higher_is_better,
+    CAST(NULL AS varchar) AS obs_status,
     CAST(current_timestamp AS timestamp(6)) AS ingested_at
 FROM lakehouse.canary.raw_bdl_wages
 WHERE value IS NOT NULL
@@ -118,7 +156,7 @@ UNION ALL
 -- 5. GUS DBW monthly enterprise wages (376/12, PLN) and employment (375/12, thousands FTE) - NACE Rev. 2
 SELECT
     'dbw:' || CASE WHEN d.id_zmienna = 376 THEN 'avg_gross_wage' ELSE 'employment' END
-        || ':POL:' || CASE WHEN p2.symbol = 'GR235269' THEN 'TOTAL' ELSE p2.symbol END AS series_id,
+        || ':POL:r2:' || CASE WHEN p2.symbol = 'GR235269' THEN 'TOTAL' ELSE p2.symbol END AS series_id,
     'dbw' AS source_api,
     'POL' AS country_code,
     'Poland' AS country_name,
@@ -129,7 +167,7 @@ SELECT
     CASE WHEN p2.symbol = 'GR235269' THEN 'TOTAL' ELSE p2.symbol END AS sector_code,
     CASE
         WHEN p2.symbol = 'GR235269' THEN 'total'
-        WHEN p2.symbol IN ('J', 'K', 'M', 'N') THEN 'knowledge_ai'
+        WHEN p2.symbol IN ('J', 'K', 'M') THEN 'knowledge_ai'
         WHEN p2.symbol IN ('B', 'C', 'D', 'E', 'F', 'H') THEN 'physical_industrial'
         WHEN p2.symbol IN ('G', 'I') THEN 'trade_hospitality'
         ELSE 'other'
@@ -154,6 +192,7 @@ SELECT
     CASE WHEN d.id_zmienna = 376 THEN 'PLN' ELSE 'thousands' END AS unit,
     false AS is_rate_or_pct,
     true AS higher_is_better,
+    CAST(NULL AS varchar) AS obs_status,
     CAST(current_timestamp AS timestamp(6)) AS ingested_at
 FROM lakehouse.canary.raw_dbw_data d
 JOIN lakehouse.canary.raw_dbw_positions p2
@@ -170,7 +209,7 @@ UNION ALL
 
 -- 6. GUS DBW quarterly vacancies by NACE Rev. 2.1 section (426/2197, thousands)
 SELECT
-    'dbw:vacancies:POL:' || CASE WHEN p2.symbol = 'OG486844' THEN 'TOTAL' ELSE p2.symbol END AS series_id,
+    'dbw:vacancies:POL:r21:' || CASE WHEN p2.symbol = 'OG486844' THEN 'TOTAL' ELSE p2.symbol END AS series_id,
     'dbw' AS source_api,
     'POL' AS country_code,
     'Poland' AS country_name,
@@ -181,7 +220,7 @@ SELECT
     CASE WHEN p2.symbol = 'OG486844' THEN 'TOTAL' ELSE p2.symbol END AS sector_code,
     CASE
         WHEN p2.symbol = 'OG486844' THEN 'total'
-        WHEN p2.symbol IN ('J', 'K', 'L', 'N', 'O') THEN 'knowledge_ai'
+        WHEN p2.symbol IN ('J', 'K', 'L', 'N') THEN 'knowledge_ai'
         WHEN p2.symbol IN ('B', 'C', 'D', 'E', 'F', 'H') THEN 'physical_industrial'
         WHEN p2.symbol IN ('G', 'I') THEN 'trade_hospitality'
         ELSE 'other'
@@ -206,6 +245,7 @@ SELECT
     'thousands' AS unit,
     false AS is_rate_or_pct,
     true AS higher_is_better,
+    CAST(NULL AS varchar) AS obs_status,
     CAST(current_timestamp AS timestamp(6)) AS ingested_at
 FROM lakehouse.canary.raw_dbw_data d
 JOIN lakehouse.canary.raw_dbw_positions p2
@@ -222,7 +262,7 @@ UNION ALL
 
 -- 7. GUS DBW annual AI adoption in enterprises (1658/1942, Any AI technology, NACE 2.1)
 SELECT
-    'dbw:ai_adoption:POL:' || CASE WHEN p2.symbol = 'OG486844' THEN 'TOTAL' ELSE p2.symbol END AS series_id,
+    'dbw:ai_adoption:POL:r21:' || CASE WHEN p2.symbol = 'OG486844' THEN 'TOTAL' ELSE p2.symbol END AS series_id,
     'dbw' AS source_api,
     'POL' AS country_code,
     'Poland' AS country_name,
@@ -233,7 +273,7 @@ SELECT
     CASE WHEN p2.symbol = 'OG486844' THEN 'TOTAL' ELSE p2.symbol END AS sector_code,
     CASE
         WHEN p2.symbol = 'OG486844' THEN 'total'
-        WHEN p2.symbol IN ('J', 'K', 'L', 'N', 'O') THEN 'knowledge_ai'
+        WHEN p2.symbol IN ('J', 'K', 'L', 'N') THEN 'knowledge_ai'
         WHEN p2.symbol IN ('B', 'C', 'D', 'E', 'F', 'H') THEN 'physical_industrial'
         WHEN p2.symbol IN ('G', 'I') THEN 'trade_hospitality'
         ELSE 'other'
@@ -248,6 +288,7 @@ SELECT
     'pct' AS unit,
     true AS is_rate_or_pct,
     true AS higher_is_better,
+    CAST(NULL AS varchar) AS obs_status,
     CAST(current_timestamp AS timestamp(6)) AS ingested_at
 FROM lakehouse.canary.raw_dbw_data d
 JOIN lakehouse.canary.raw_dbw_positions p2
@@ -302,6 +343,7 @@ SELECT
     END AS unit,
     CASE WHEN d.id_zmienna = 875 THEN true ELSE false END AS is_rate_or_pct,
     CASE WHEN d.id_zmienna = 875 THEN false ELSE true END AS higher_is_better,
+    CAST(NULL AS varchar) AS obs_status,
     CAST(current_timestamp AS timestamp(6)) AS ingested_at
 FROM lakehouse.canary.raw_dbw_data d
 WHERE d.id_pozycja_1 = 33617

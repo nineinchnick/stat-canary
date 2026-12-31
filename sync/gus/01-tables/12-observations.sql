@@ -19,5 +19,6 @@ CREATE TABLE IF NOT EXISTS lakehouse.canary.observations (
     unit                   varchar,
     is_rate_or_pct         boolean,
     higher_is_better       boolean,
-    ingested_at            timestamp(6)
+    ingested_at            timestamp(6),
+    obs_status             varchar
 );

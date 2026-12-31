@@ -57,18 +57,28 @@ function breakoutTakeaway(regimes) {
   const labels = uniqueSeriesLabels(regimes);
   const describe = (row) => `${labels.get(row.series_id)} (${formatChange(row.z_score, "", 1)}, ${seriesPeriod(row)})`;
   const breakouts = scored.filter((row) => row.status.startsWith("BREAKOUT"));
-  const flagged = scored.filter((row) => row.status !== "NORMAL");
+  const flagged = scored.filter((row) => row.status.startsWith("BREAKOUT") || row.status.startsWith("WATCH"));
+  const staleCount = regimes.filter((row) => row.status === "STALE").length;
+  const noBaselineCount = regimes.filter((row) => row.status === "NO BASELINE").length;
+  const coverageNote = [
+    noBaselineCount ? `${noBaselineCount} lack a multi-year baseline` : null,
+    staleCount ? `${staleCount} stale series are excluded` : null
+  ].filter(Boolean).join("; ");
   if (!breakouts.length) {
-    return {lead: `No series broke out of its 2019-2024 range.`, detail: `The closest of ${scored.length} scored series is ${describe(scored[0])}.`};
+    return {
+      lead: `No current series broke out of its 2019-2024 range.`,
+      detail: `The closest of ${scored.length} active scored series is ${describe(scored[0])}.${coverageNote ? ` (${capitalize(coverageNote)}.)` : ""}`
+    };
   }
   const watched = flagged.length - breakouts.length;
   return {
-    lead: `${breakouts.length} of ${scored.length} scored series broke out of the 2019-2024 range.`,
+    lead: `${breakouts.length} of ${scored.length} active scored series broke out of the 2019-2024 range.`,
     detail: [
       `${breakouts.length > 3 ? "The largest moves are" : "Moved most:"} ${listOf(breakouts.slice(0, 3).map(describe))}.`,
       watched ? `${watched} more ${watched === 1 ? "is" : "are"} on watch.` : null,
       commonPattern(flagged),
-      stalenessNote(breakouts, regimes)
+      stalenessNote(breakouts, regimes),
+      coverageNote ? `${capitalize(coverageNote)}.` : null
     ].filter(Boolean).join(" ")
   };
 }
@@ -189,9 +199,15 @@ function signatureTakeaway({adoption, labor}) {
     {isPresent: vacancy.yoy_pct < 0, text: `the vacancy rate changed by ${formatChange(vacancy.yoy_pct, "pp")} to ${formatValue(vacancy.value, "pct")} (${formatPeriod(vacancy.date, "Q")})`},
     {isPresent: wage.yoy_pct >= totalWage.yoy_pct, text: `pay changed by ${formatChange(wage.yoy_pct)} against ${formatChange(totalWage.yoy_pct)} overall (${formatPeriod(wage.date)})`}
   ];
+  const presentCount = parts.filter((part) => part.isPresent).length;
+  const verdict = presentCount === 3
+    ? "All three parts align, though averages cannot show who was hired or at what seniority."
+    : vacancy.yoy_pct >= 0
+      ? "Rising IT vacancies run counter to a simple AI headcount-displacement story."
+      : "Only part of the pattern holds, so aggregate averages do not confirm displacement.";
   return {
-    lead: `Polish IT shows ${parts.filter((part) => part.isPresent).length} of the 3 parts of the AI-leverage signature.`,
-    detail: `${capitalize(listOf(parts.map((part) => part.text)))}. ${newerVacancyCounts(labor)}The pattern fits the story, but these averages cannot show who was hired or at what seniority.`
+    lead: `Polish IT shows ${presentCount} of the 3 parts of the AI-leverage signature.`,
+    detail: `${capitalize(listOf(parts.map((part) => part.text)))}. ${newerVacancyCounts(labor)}${verdict}`
   };
 }
 
@@ -206,11 +222,20 @@ function newerVacancyCounts(labor) {
 function europeanVacanciesTakeaway(labor) {
   const rates = latestVacancyRates(labor);
   if (rates.length < 2) return null;
+  const rising = rates.filter((row) => row.yoy_pct > 0);
   const falling = rates.filter((row) => row.yoy_pct < 0);
+  const latestQuarter = formatPeriod(d3.max(rates, (row) => row.date), "Q");
+  if (rising.length >= falling.length) {
+    const largest = d3.greatest(rates, (row) => row.yoy_pct);
+    return {
+      lead: `IT vacancy rates rose in ${rising.length} of ${rates.length} European countries in a year.`,
+      detail: `${rising.length ? `The largest rise is in ${countryName(largest.country_code)}: ${formatChange(largest.yoy_pct, "pp")}, to ${formatValue(largest.value, "pct")}.` : ""} Latest quarter: ${latestQuarter} (NACE Rev. 2.1, section K).`.trim()
+    };
+  }
   const steepest = d3.least(rates, (row) => row.yoy_pct);
   return {
     lead: `IT vacancy rates fell in ${falling.length} of ${rates.length} European countries in a year.`,
-    detail: `${falling.length ? `The steepest fall is in ${countryName(steepest.country_code)}: ${formatChange(steepest.yoy_pct, "pp")}, to ${formatValue(steepest.value, "pct")}.` : ""} The latest quarter is ${formatPeriod(d3.max(rates, (row) => row.date), "Q")}.`.trim()
+    detail: `${falling.length ? `The steepest fall is in ${countryName(steepest.country_code)}: ${formatChange(steepest.yoy_pct, "pp")}, to ${formatValue(steepest.value, "pct")}.` : ""} Latest quarter: ${latestQuarter} (NACE Rev. 2.1, section K).`.trim()
   };
 }
 
@@ -316,7 +341,7 @@ function regionalNoiseTakeaway(readings, months) {
 }
 
 function strongest(regimes) {
-  return d3.sort(regimes.filter((row) => isNumber(row.z_score)), (row) => -Math.abs(row.z_score));
+  return d3.sort(regimes.filter((row) => isNumber(row.z_score) && row.status !== "STALE"), (row) => -Math.abs(row.z_score));
 }
 
 function seriesPeriod(row) {

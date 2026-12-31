@@ -25,6 +25,7 @@
           {"name": "indic_is", "in": "query", "schema": {"type": "string"}},
           {"name": "indic_bt", "in": "query", "schema": {"type": "string"}},
           {"name": "nace_r2", "in": "query", "style": "form", "explode": true, "schema": {"type": "array", "items": {"type": "string"}}},
+          {"name": "nace_r2_1", "in": "query", "style": "form", "explode": true, "schema": {"type": "array", "items": {"type": "string"}}},
           {"name": "sizeclas", "in": "query", "schema": {"type": "string"}},
           {"name": "indic_em", "in": "query", "schema": {"type": "string"}}
         ],
@@ -42,6 +43,7 @@
                     "id": {"type": "array", "items": {"type": "string"}},
                     "size": {"type": "array", "items": {"type": "integer"}},
                     "value": {"type": "object", "additionalProperties": {"type": "number", "format": "double"}},
+                    "status": {"type": "object", "additionalProperties": {"type": "string"}},
                     "dimension": {
                       "type": "object",
                       "additionalProperties": {

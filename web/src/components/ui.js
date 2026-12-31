@@ -73,7 +73,10 @@ export function chartData(rows, {filename, ...options}) {
 }
 
 export function statusBadge(status) {
-  const [level, direction] = String(status).split(" ");
+  const normalized = String(status ?? "");
+  if (normalized === "STALE") return html`<span class="badge badge-normal">Stale</span>`;
+  if (normalized === "NO BASELINE") return html`<span class="badge badge-normal">No baseline</span>`;
+  const [level, direction] = normalized.split(" ");
   if (!direction) return html`<span class="badge badge-normal">Normal</span>`;
   const isHigh = direction === "HIGH";
   return html`<span class=${`badge badge-${level.toLowerCase()} badge-${isHigh ? "up" : "down"}`}>${isHigh ? "▲" : "▼"} ${humanize(status)}</span>`;
@@ -95,8 +98,8 @@ export function zScoreCell(z) {
 }
 
 function signalTone(signal) {
-  if (/downturn|contraction|decelerat/i.test(signal)) return "down";
-  if (/upturn|recovery|accelerat/i.test(signal)) return "up";
+  if (/downturn|contraction|decelerat|worsen/i.test(signal)) return "down";
+  if (/upturn|recovery|accelerat|improv/i.test(signal)) return "up";
   return "flat";
 }
 

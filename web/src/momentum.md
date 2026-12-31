@@ -100,7 +100,7 @@ const boardRows = Generators.input(boardInput);
 <div class="card">
   <h2>Every series, latest month</h2>
   <h3>Largest gap between short-term and annual momentum first. Click a header to sort.</h3>
-  <p class="reading"><strong>How to read.</strong> "Early downturn" means that the 3-month change is negative while the 12-month change is not. "Early recovery" is the opposite. For unemployment, "recovery" and "accelerating" mean that the rate is rising.</p>
+  <p class="reading"><strong>How to read.</strong> "Early downturn" means that the 3-month change is negative while the 12-month change is not; "Early recovery" is the opposite. For unemployment, labels invert polarity so a rising rate is labeled "Early worsening" or "Worsening" and a falling rate is "Early improvement" or "Improving".</p>
   ${dataTable(boardRows, {
     columns: ["series_name", "inflection_signal", "period_date", "saar_3m", "yoy_12m", "spread_3m_vs_12m", "value", "source"],
     header: {series_name: "Indicator", inflection_signal: "Signal", period_date: "Period", saar_3m: "3M SAAR", yoy_12m: "12M YoY", spread_3m_vs_12m: "Spread", value: "Latest", source: "Source"},
