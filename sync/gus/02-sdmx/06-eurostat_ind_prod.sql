@@ -14,7 +14,7 @@ USING (
           AND nace_r2 = ARRAY['B-D']
           AND s_adj = 'SCA'
           AND unit = 'I21'
-          AND since_time_period = '2019-01'
+          AND since_time_period = '2014-01'
     ),
     unpacked AS (
         SELECT

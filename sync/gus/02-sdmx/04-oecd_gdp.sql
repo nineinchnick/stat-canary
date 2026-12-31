@@ -10,7 +10,7 @@ USING (
         FROM oecd.default.data
         WHERE dataflow = 'OECD.SDD.NAD,DSD_NAMAIN1@DF_QNA_EXPENDITURE_GROWTH_OECD,1.1'
           AND series_key = 'Q..POL+USA+CAN+GBR+DEU+CHN+JPN+OECD.S1..B1GQ......GY.'
-          AND start_period = '2019-Q1'
+          AND start_period = '2014-Q1'
           AND dimension_at_observation = 'AllDimensions'
           AND format = 'jsondata'
     ),

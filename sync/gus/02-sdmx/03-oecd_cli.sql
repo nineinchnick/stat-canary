@@ -10,7 +10,7 @@ USING (
         FROM oecd.default.data
         WHERE dataflow = 'OECD.SDD.STES,DSD_STES@DF_CLI,4.1'
           AND series_key = 'POL+USA+CAN+GBR+DEU+CHN+JPN+G20.M.LI...AA...H'
-          AND start_period = '2019-01'
+          AND start_period = '2014-01'
           AND dimension_at_observation = 'AllDimensions'
           AND format = 'jsondata'
     ),
