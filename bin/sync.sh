@@ -13,6 +13,9 @@ if [ ! -f "$jar" ]; then
     curl -fLsS -o "$jar" "https://repo1.maven.org/maven2/io/trino/trino-jdbc/$TRINO_VERSION/trino-jdbc-$TRINO_VERSION.jar"
 fi
 
+export SYNC_TRINO_URL="${SYNC_TRINO_URL:-jdbc:trino://localhost:8080}"
+export SYNC_STEPS_DIR="${SYNC_STEPS_DIR:-sync/gus}"
+
 if command -v java >/dev/null 2>&1; then
     exec java -cp "$jar" sync/Sync.java "$@"
 fi
