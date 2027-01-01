@@ -5,6 +5,7 @@ title: Poland Regional Pulse
 ```js
 import {rankedBars, trendChart} from "./components/charts.js";
 import {changeUnit, formatChange, formatNumber, formatPeriod, formatValue, isNumber, latestBy, unitName, withDates} from "./components/format.js";
+import {abbr, refLink, referencesSection} from "./components/glossary.js";
 import {regionTakeaways} from "./components/insights.js";
 import {regionLabel} from "./components/labels.js";
 import {chartData, dataTable, legend, provenance, takeaways, tile} from "./components/ui.js";
@@ -22,13 +23,13 @@ const regions = loadedRegions.map((row) => ({...row, ...(row.value === 0 ? suppr
 
 # Do Poland's tech hubs still set the pace?
 
-<p class="standfirst">Mazowieckie, Małopolskie, Dolnośląskie, and Pomorskie contain Warsaw, Kraków, Wrocław, and the Tricity. If demand for IT work shifts, these four voivodeships are the first place to look.</p>
+<p class="standfirst">Mazowieckie, Małopolskie, Dolnośląskie, and Pomorskie contain Warsaw, Kraków, Wrocław, and the Tricity. If demand for ${abbr("IT")} work shifts, these four ${abbr("voivodeship", "voivodeships")} (provinces) are the first place to look.</p>
 
 ${provenance(meta)}
 
 <div>${takeaways("Key takeaways", regionTakeaways(regions.filter((row) => row.indicator_code === "avg_gross_wage_it")))}</div>
 
-These four voivodeships hold the largest IT employers, so a national average can hide an early change there. Watch the hubs against the rest of the country for two signals. **Cooling:** hub pay growth drops below the rest, which suggests that large employers compete less for staff. **Concentration:** hub pay pulls away, which suggests that the best-paid work gathers in fewer places.
+These four ${abbr("voivodeship", "voivodeships")} hold Poland's largest ${abbr("IT")} employers, so a national average can hide an early shift there. Watch the hubs against the rest of the country for two signals. **Cooling:** hub pay growth drops below the rest, which suggests that large employers compete less fiercely for staff. **Concentration:** hub pay pulls away, which suggests that the best-paid work gathers in fewer cities. "Gap to median" shows how many percentage points (${abbr("pp")}) faster or slower a province grew compared with the typical middle province.
 
 ```js
 const indicatorNames = new Map(regions.map((row) => [row.indicator_code, row.indicator_name]));
@@ -145,4 +146,6 @@ const foundRows = Generators.input(searchInput);
   })}
 </div>
 
-GUS BDL publishes each calendar month of a wage series as a separate variable, so some months can arrive before others during the backfill. Growth always compares the same month in two years.
+${refLink("BDL", "GUS BDL")} publishes each calendar month of a wage series as a separate variable, so some months can arrive before others during the backfill. Growth always compares the same month in two years (${abbr("YoY")}).
+
+${referencesSection(["BDL", "GUS", "voivodeship", "YoY", "pp", "PLN"])}

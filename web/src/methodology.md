@@ -1,8 +1,9 @@
 ---
-title: Methodology & SQL
+title: Methodology & Glossary
 ---
 
 ```js
+import {abbr, glossaryTables, refLink} from "./components/glossary.js";
 import {provenance} from "./components/ui.js";
 ```
 
@@ -10,19 +11,25 @@ import {provenance} from "./components/ui.js";
 const meta = FileAttachment("data/meta.json").json();
 ```
 
-# How the canary works, and where it can be wrong
+# How the canary works, what the terms mean, and where it can be wrong
 
-<p class="standfirst">Trino queries public statistics APIs directly, Iceberg keeps the history, and plain SQL computes every signal. This site only displays the exported results.</p>
+<p class="standfirst">Trino queries public statistics APIs directly, Iceberg keeps the history, and plain SQL computes every signal. This page explains every acronym, dataset code, and statistical method used across the dashboard.</p>
 
 ${provenance(meta)}
 
 ## Three ways to misread this data
 
 <ol>
-  <li><strong>Section letters changed meaning in 2026.</strong> Never compare NACE section J, K, L, M, or N across the change without the mapping below.</li>
-  <li><strong>GUS sends suppressed values as zero.</strong> The sync stores them as <code>NULL</code>, so a gap in a chart can mean confidentiality, not missing work.</li>
-  <li><strong>A robust z-score is not a cause.</strong> It measures how far a series moved from its trimmed pre-COVID + 2024 median using scaled MAD, which removes 2020-2023 distortion when history reaches back to 2015. Newer series fall back to their full available pre-2025 median/MAD.</li>
+  <li><strong>Section letters changed meaning in 2026.</strong> Never compare ${refLink("NACE")} section J, K, L, M, or N across the change without the mapping below.</li>
+  <li><strong>${abbr("GUS")} sends suppressed values as zero.</strong> The sync stores them as <code>NULL</code>, so a gap in a chart can mean statistical confidentiality, not zero activity.</li>
+  <li><strong>A robust ${abbr("z_score", "z-score")} is not a cause.</strong> It measures how many typical swings a series moved from its normal pre-COVID + 2024 pace (using the median and scaled ${abbr("MAD")} so 2020-2023 pandemic and inflation shocks do not distort what counts as normal). Newer series fall back to their full available pre-2025 history.</li>
 </ol>
+
+<h2 id="glossary">Glossary &amp; references</h2>
+
+Every dotted acronym across this site shows a quick definition on hover (or keyboard focus). The tables below group all statistical terms, economic metrics, industry/occupation codes, and official dataset references in one place.
+
+${glossaryTables()}
 
 ## Architecture
 
@@ -39,16 +46,16 @@ The store uses `MERGE` because GUS revises published values. A revision updates 
 
 <div class="prose-table">
 
-| Signal              | Definition                                                                                          |
-| ------------------- | --------------------------------------------------------------------------------------------------- |
-| YoY                 | Percent change on the same period a year earlier. Rates and shares use percentage points.           |
-| Z-score             | Latest metric minus baseline median, divided by scaled MAD (`1.4826 * MAD`, floored at `0.15 pp` / `0.5%`). Baseline trims out 2020-2023 shocks when 2015-2019 + 2024 has at least 12 periods. CPI and GDP YoY rates are scored on their level rather than second-differenced. |
-| Watch               | Robust z-score of at least 1.5 in either direction.                                                 |
-| Breakout            | Robust z-score of at least 2.0 in either direction.                                                 |
-| Flagged             | How many of the last three periods passed the watch threshold in the same direction as the latest reading. |
-| YoY vs 6 periods ago | Latest YoY minus the YoY six periods earlier. Quarterly series count quarters.                     |
-| 3M SAAR             | Seasonally adjusted 3-month average against the previous 3-month average, raised to an annual rate. Rates use pp x 4. |
-| Spread              | 3M SAAR minus 12M YoY. Positive means acceleration, and negative means deceleration.                |
+| Signal               | Definition                                                                                                                                                                                                                                                          |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| YoY                  | Year-on-year: percent change compared with the same month or quarter one year earlier. Rates and shares (like unemployment) use percentage points (pp).                                                                                                             |
+| Z-score              | How many typical swings the latest reading sits from its normal pace: `(latest - baseline median) / (1.4826 * MAD)`, floored at `0.15 pp` / `0.5%`. Skips 2020-2023 shock years when 2015-2019 + 2024 has at least 12 periods. CPI and GDP YoY rates are scored directly rather than taking the change of a change. |
+| Watch                | Robust z-score of at least 1.5 in either direction (unusual, worth monitoring).                                                                                                                                                                                     |
+| Breakout             | Robust z-score of at least 2.0 in either direction (rare move; inspect the underlying chart).                                                                                                                                                                       |
+| Flagged              | How many of the last three periods passed the watch threshold in the same direction as the latest reading.                                                                                                                                                          |
+| YoY vs 6 periods ago | Latest YoY minus the YoY six periods earlier (shows whether annual growth is speeding up or slowing down). Quarterly series count quarters.                                                                                                                         |
+| 3M SAAR              | Seasonally adjusted 3-month average compared with the prior 3-month average, scaled up to an annual pace. Rates use `pp × 4`.                                                                                                                                       |
+| Spread               | 3M SAAR minus 12M YoY. Positive means momentum is accelerating; negative means decelerating.                                                                                                                                                                        |
 
 </div>
 
@@ -127,10 +134,13 @@ The project calls GUS without an API key, so history fills in over several sched
 
 The connector paces requests at 0.4 requests per second while each scheduled run caps DBW to 3 batches (at most ~36 calls every 3 hours), staying safely inside both the 15-minute and 12-hour anonymous windows. DBW needs one request per variable, section, year, and period. BDL returns all years of a variable in one request, so it is the cheaper source for regional history.
 
-## Sources
+## Sources & further reading
 
-- [Statistics Poland DBW](https://dbw.stat.gov.pl/), the knowledge databases API
-- [Statistics Poland BDL](https://bdl.stat.gov.pl/), the Local Data Bank
-- [TranStat](https://api-transtat.stat.gov.pl/apidocs/index.html), experimental transport statistics
-- [Eurostat](https://ec.europa.eu/eurostat/), including `jvs_q_r21`, `isoc_e_aits`, `isoc_ai_iaiu`, `lfsq_egan22d`, `lfsi_long_q`, `lfsq_urgaed`, `lfsq_egais`, `sts_rb_q`, `sts_sepr_m`, `sts_setu_m`, `sts_sepp_q`, `sts_cobp_q`, `bop_c6_q`, `namq_10_an6`, `nrg_cb_em`, `nrg_cb_pem`, `migr_asytpsm`, `tour_occ_nim`, and `isoc_eb_ai`
-- [OECD Data Explorer](https://data-explorer.oecd.org/), including composite leading indicators
+- [Statistics Poland DBW](https://dbw.stat.gov.pl/), the Domain Knowledge Databases API (national wages, vacancies, AI adoption, F-01 corporate ledgers)
+- [Statistics Poland BDL](https://bdl.stat.gov.pl/), the Local Data Bank (regional voivodeship wages)
+- [TranStat](https://api-transtat.stat.gov.pl/apidocs/index.html), Statistics Poland's experimental highway e-TOLL and maritime port statistics
+- [Eurostat Databrowser](https://ec.europa.eu/eurostat/databrowser/), direct links to all 20 datasets appear in the [Eurostat datasets](#glossary) glossary table above
+- [Eurostat NACE Rev. 2.1](https://ec.europa.eu/eurostat/web/nace), official EU industry classification manual and correspondence tables
+- [ILO ISCO-08](https://ilostat.ilo.org/methods/classifications/isco/), international occupation classification (groups OC1-OC9)
+- [OECD Data Explorer](https://data-explorer.oecd.org/) and [OECD Composite Leading Indicators (CLI) methodology](https://www.oecd.org/en/topics/policy-issues/leading-indicators-and-tendency-surveys/composite-leading-indicators-cli.html)
+- Ronald H. Coase (1937), ["The Nature of the Firm"](https://doi.org/10.1111/j.1468-0335.1937.tb00002.x), *Economica* — foundation for the corporate outsourcing vs. in-house payroll analysis

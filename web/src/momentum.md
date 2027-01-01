@@ -5,6 +5,7 @@ title: Inflections & Real Economy
 ```js
 import {crossoverChart, trendChart} from "./components/charts.js";
 import {changeUnit, formatChange, formatNumber, formatPeriod, formatValue, isNumber, latestBy, unitName, withDates} from "./components/format.js";
+import {abbr, plainGuide, refLink, referencesSection} from "./components/glossary.js";
 import {momentumTakeaways} from "./components/insights.js";
 import {uniqueSeriesLabels} from "./components/labels.js";
 import {sourceName} from "./components/theme.js";
@@ -26,7 +27,13 @@ ${provenance(meta)}
 
 ## Momentum crossover
 
-Think of driving. The **12-month change (YoY)** is your average speed over the last year. The **3-month annualized change (SAAR)** is your speed now, expressed as a yearly pace. When you brake, the current speed falls at once, but the average takes months to follow. The 3-month line therefore usually turns 3-6 months before the 12-month line, and the point where the two lines cross is the early signal.
+Think of driving. The **12-month change (${abbr("YoY")})** is your average speed over the last year. The **3-month annualized change (${abbr("SAAR")})** is your speed now, expressed as a yearly pace. When you brake, the current speed falls at once, but the average takes months to follow. The 3-month line therefore usually turns 3-6 months before the 12-month line, and the point where the two lines cross is the early signal.
+
+${plainGuide("In plain English: seasonal adjustment & why crossovers are noisy", [
+  {lead: "What 'seasonally adjusted' means:", text: "Many real-world numbers jump every Christmas or dip every winter. Seasonal adjustment strips out those predictable calendar swings so a January drop is not mistaken for a recession."},
+  {lead: "What 'Spread' means in the table:", text: "Spread = 3M SAAR minus 12M YoY (in pp). Positive spread means momentum is speeding up; negative spread means it is slowing down."},
+  {lead: "Why unemployment polarity flips:", text: "For factory output or trucks, speeding up is good news. For unemployment, speeding up means more people are out of work, so the labels flip to 'Worsening' and 'Improving'."}
+])}
 
 ```js
 const seriesNames = uniqueSeriesLabels(d3.sort(momentum, (row) => row.country_code !== "POL"));
@@ -117,7 +124,7 @@ const boardRows = Generators.input(boardInput);
 
 ## Trucks, ports, and factories
 
-Freight is a fast check on the physical economy. Goods must move before anyone reports output or sales. **Heavy trucks (over 12 tonnes)** carry most factory inputs and finished goods, so their number reacts quickly to orders. **Port cargo** shows foreign trade and bulk goods such as fuel, coal, and grain, but a few large ships can swing one month. TranStat derives both from toll and vessel-tracking systems, and labels them experimental.
+Freight is a fast check on the physical economy. Goods must move before anyone reports output or sales. **Heavy trucks (over 12 tonnes)** carry most factory inputs and finished goods, so their number reacts quickly to orders. **Port cargo** shows foreign trade and bulk goods such as fuel, coal, and grain, but a few large ships can swing one month. ${refLink("TranStat")} derives both from ${abbr("e-TOLL")} and vessel-tracking systems, and labels them experimental.
 
 ```js
 const isIndustrialProduction = (row) => /ind.*prod|sold_prod/i.test(row.indicator_code) || /industrial production/i.test(row.indicator_name);
@@ -169,3 +176,5 @@ const indexed = d3.groups(d3.sort(realRows.filter((row) => row.date >= commonSta
     filename: "stat-canary-real-economy"
   })}
 </div>
+
+${referencesSection(["SAAR", "YoY", "pp", "TranStat", "e-TOLL", "sts_inpr_m", "OECD"])}

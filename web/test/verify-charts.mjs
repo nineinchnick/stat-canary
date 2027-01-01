@@ -10,10 +10,12 @@ for (const name of ["window", "document", "Node", "Element", "HTMLElement", "SVG
 
 const {crossoverChart, gapChart, rankedBars, trendChart, zScoreChart} = await component("charts");
 const {formatChange, formatValue, withDates} = await component("format");
+const {abbr, annotateText, glossaryEntries, glossaryTables, plainGuide, refLink, referencesSection} = await component("glossary");
 const {aiLaborTakeaways, globalTakeaways, momentumTakeaways, radarTakeaways, regionTakeaways, zScoreExample} = await component("insights");
 const {regionLabel, sectorLabel, uniqueSeriesLabels} = await component("labels");
 const {latestPerCountry, latestYear, unemploymentGaps} = await component("selectors");
 const {countryColor, countryName} = await component("theme");
+const {canaryCard, takeaways} = await component("ui");
 
 const regimes = data("regime_scanner");
 const divergences = data("divergences");
@@ -108,6 +110,36 @@ const emptyPages = [radarTakeaways({regimes: [], adoption: [], labor: [], macro:
 assert.ok(emptyPages.flat().every((item) => item === null), "Takeaways must stay empty without data");
 assert.equal(zScoreExample([]), null);
 console.log("ok  takeaways without data");
+
+// Verify glossary tooltips, references, and plain-English explainers
+for (const entry of glossaryEntries) {
+  assert.ok(entry.short && entry.short.length >= 10, `glossary[${entry.key}] missing short definition`);
+  assert.ok(entry.plain && entry.plain.length >= 15, `glossary[${entry.key}] missing plain explanation`);
+}
+const yoyAbbr = abbr("YoY");
+assert.equal(yoyAbbr.tagName, "ABBR");
+assert.match(yoyAbbr.getAttribute("title"), /year-on-year/i);
+const ref = refLink("sts_sepr_m");
+assert.equal(ref.tagName, "A");
+assert.match(ref.getAttribute("href"), /eurostat\/databrowser\/view\/sts_sepr_m/);
+assert.ok(ref.getAttribute("title")?.length > 10);
+const annotated = annotateText("PL J62 output (+2.1 log pts, 4Q YoY) vs DE CLI and u*");
+assert.ok(Array.isArray(annotated) && annotated.some((node) => node?.tagName === "ABBR" && node.textContent === "J62"));
+assert.ok(annotated.some((node) => node?.tagName === "ABBR" && node.textContent === "u*"));
+for (const card of divergences) {
+  const rendered = canaryCard(card);
+  assert.equal(count(rendered, "a a"), 0, `canaryCard[${card.id}] must not nest anchors`);
+  assert.doesNotMatch(rendered.textContent, /\bundefined\b|\bNaN\b/, `canaryCard[${card.id}] rendered raw value`);
+}
+const renderedTakeaways = takeaways("Checks", radarTakeaways({regimes, adoption, labor, macro}));
+assert.doesNotMatch(renderedTakeaways.textContent, /\bundefined\b|\bNaN\b/);
+const guide = plainGuide("Plain guide", [{lead: "YoY:", text: "Change vs last year in pp."}]);
+assert.ok(count(guide, "abbr[title]") >= 2, "plainGuide should annotate acronyms");
+const refs = referencesSection(["sts_sepr_m", "CLI", "coasean"]);
+assert.equal(count(refs, "li"), 3, "referencesSection should render all requested entries");
+const tables = glossaryTables();
+assert.ok(count(tables, "tbody tr") === glossaryEntries.length, "glossaryTables should include every glossary entry");
+console.log(`ok  glossary (${glossaryEntries.length} terms, tooltips, references, and explainers)`);
 
 function component(name) {
   return import(new URL(readdirSync(dist).find((file) => file.startsWith(`${name}.`)), dist));

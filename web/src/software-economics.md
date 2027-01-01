@@ -5,6 +5,7 @@ title: Software & Nearshoring
 ```js
 import * as Plot from "npm:@observablehq/plot@0.6";
 import {formatChange, formatNumber, isNumber, withDates} from "./components/format.js";
+import {abbr, plainGuide, refLink, referencesSection} from "./components/glossary.js";
 import {regionLabel} from "./components/labels.js";
 import {countryColor, countryName} from "./components/theme.js";
 import {dataTable, emptyState, legend, provenance} from "./components/ui.js";
@@ -29,13 +30,20 @@ const plotStyle = {fontFamily: "var(--sans-serif)", fontSize: "12px", overflow: 
 
 # Who captures the programming dividend?
 
-<p class="standfirst">Decomposing European computer programming (J62) into real output per worker, billing-rate pricing power, regional wage hurdles, bilateral DE-PL ICT trade, capital substitution, and cyclicality holdouts.</p>
+<p class="standfirst">Tracks whether European computer programming (${abbr("J62")}) firms are getting more output per worker or just raising fees, whether Polish IT wages are outrunning billing prices, whether Germany is ${abbr("nearshoring")} more ${abbr("ICT")} work to Poland, and whether firms are buying software instead of hiring.</p>
 
 ${provenance(meta)}
 
-## 1. Programming productivity decomposition (4Q YoY, log points)
+${plainGuide("In plain English: key terms on this page", [
+  {lead: "Real output vs. implicit price/mix:", text: "If a software firm's revenue per worker rises 10%, that can happen in two ways: each developer delivers more actual work (real output per worker), or the firm charges higher daily rates / shifts to pricier contracts (implicit price/mix). Comparing Eurostat's volume index (sts_sepr_m) with total sales (sts_setu_m) separates the two."},
+  {lead: "Log points (lp):", text: "For small moves (under ~10%), log points behave just like percent changes, except parts add up cleanly: Real output per worker + Implicit price/mix = Total revenue per worker."},
+  {lead: "Nearshoring & mirror trade:", text: "Nearshoring means Western European companies shifting IT work to nearby lower-cost countries like Poland. Mirror trade checks both sides of the same border — what Poland says it sold to Germany and what Germany says it bought from Poland."},
+  {lead: "Holdout (out-of-sample) check:", text: "A rule found in past data can be coincidence. Fitting a relationship on 2021-2024 data and testing it on unseen 2025+ data checks whether it actually predicts anything."}
+])}
 
-Nominal revenue per worker splits cleanly into **real output per surveyed worker** plus **implicit price/mix**. Joining Eurostat `sts_sepr_m`, `sts_setu_m`, and `lfsq_egan22d` reveals a sharp two-speed split: Germany raises real output while trimming headcount, whereas Poland adds workers without matching real output.
+## 1. Programming productivity decomposition (${abbr("4Q")} ${abbr("YoY")}, ${abbr("log_pts", "log points")})
+
+When software revenue per worker grows, it splits cleanly into **real output per surveyed worker** (more actual work delivered) plus **implicit price/mix** (higher billing rates or pricier contracts). Joining Eurostat ${refLink("sts_sepr_m")}, ${refLink("sts_setu_m")}, and ${refLink("lfsq_egan22d")} reveals a sharp two-speed split: Germany raises real output while trimming headcount, whereas Poland adds workers without matching real output.
 
 ```js
 const decompLong = prodDecomp.flatMap((row) => [
@@ -48,7 +56,8 @@ const decompOrder = prodDecomp.map((row) => row.entity_name);
 <div class="grid grid-cols-2">
   <div class="card">
     <h2>Volume vs. price/mix (${prodDecomp[0]?.period_label ?? ""})</h2>
-    <h3>Annual log-point changes over trailing 4 quarters. Black diamond = total nominal revenue per worker.</h3>
+    <h3>Annual ${abbr("log_pts", "log-point")} changes over trailing 4 quarters. Black diamond = total nominal revenue per worker.</h3>
+    <p class="reading"><strong>How to read.</strong> Each bar splits revenue per worker into two pieces that add up to the black diamond. Amber shows real work output per person; blue shows fee increases or contract-mix shifts. A positive amber bar means each worker is producing more.</p>
     ${legend([{name: "Real output / worker", color: "var(--canary)"}, {name: "Implicit price / mix", color: "var(--blue)"}])}
     <div class="chart">${resize((width) => prodDecomp.length ? Plot.plot({
       width,
@@ -69,6 +78,7 @@ const decompOrder = prodDecomp.map((row) => row.entity_name);
   <div class="card">
     <h2>8-quarter headcount vs. output trail</h2>
     <h3>Above the dashed 45° diagonal = rising output per worker. Dot marks the latest quarter.</h3>
+    <p class="reading"><strong>How to read.</strong> Each line traces a country over the last 2 years toward its latest dot. Moving <strong>above</strong> the dashed diagonal means software output is growing faster than headcount (rising productivity); moving <strong>below</strong> means headcount grew faster than output.</p>
     <div class="chart">${resize((width) => {
       if (!prodTrail.length) return emptyState();
       const latestPts = [...d3.rollup(prodTrail, (g) => d3.greatest(g, (r) => r.date), (r) => r.entity_code).values()];
@@ -97,6 +107,8 @@ const decompOrder = prodDecomp.map((row) => row.entity_name);
 
 ## 2. Modular-work scissors & regional wage hurdle
 
+Do "modular" desk industries (software, advertising, staffing — where work is easy to outsource or automate) face tighter pricing and volume pressure in Poland than regulated or physical services? And how fast must each Polish region boost productivity just to offset rising IT salaries?
+
 ```js
 const cohortColors = new Map([
   ["modular_cognitive", {name: "Modular cognitive (J62, M73, N78)", color: "var(--canary)"}],
@@ -108,8 +120,9 @@ const nationalProdRef = regionalHurdle[0]?.metric_d;
 
 <div class="grid grid-cols-2">
   <div class="card">
-    <h2>Volume vs. billing-rate scissors (PL vs. DE)</h2>
+    <h2>Volume vs. billing-rate scissors (${abbr("PL")} vs. ${abbr("DE")})</h2>
     <h3>9 service sectors (${modular[0]?.period_label ?? ""}). Bottom-left = Poland losing volume share to Germany with weak fee inflation.</h3>
+    <p class="reading"><strong>How to read.</strong> Left of zero means Polish real output grew more slowly than Germany's; below zero means Polish billing prices fell ("implied billing deflator" = sales growth minus volume growth). The bottom-left corner is a double squeeze ("scissors"): losing share and pricing power at once. Hover a dot for full sector numbers.</p>
     ${legend([...cohortColors.values()])}
     <div class="chart">${resize((width) => modular.length ? Plot.plot({
       width,
@@ -129,7 +142,8 @@ const nationalProdRef = regionalHurdle[0]?.metric_d;
   </div>
   <div class="card">
     <h2>Regional productivity hurdle (${regionalHurdle[0]?.period_label ?? ""})</h2>
-    <h3>IT wage growth (3M avg) minus J62 producer-price growth (${formatChange(regionalHurdle[0]?.metric_c, " lp")}). Dashed line = national J62 output/worker (${formatChange(nationalProdRef, " lp")}).</h3>
+    <h3>${abbr("IT")} wage growth (${abbr("3M")} avg) minus ${abbr("J62")} producer-price (${abbr("SPPI")}) growth (${formatChange(regionalHurdle[0]?.metric_c, " lp")}). Dashed line = national ${abbr("J62")} output/worker (${formatChange(nationalProdRef, " lp")}).</h3>
+    <p class="reading"><strong>How to read.</strong> If local IT pay grows 8 points faster than software billing prices, firms need +8 points of extra output per worker just to keep margins steady. Regions to the <strong>right</strong> of the dashed red line (Poland's actual output/worker pace) face a margin squeeze. Amber = major tech hubs.</p>
     <div class="chart">${resize((width) => regionalHurdle.length ? Plot.plot({
       width,
       height: 360,
@@ -148,7 +162,7 @@ const nationalProdRef = regionalHurdle[0]?.metric_d;
   </div>
 </div>
 
-## 3. Bilateral German-Polish ICT trade, capital tilt & cyclicality holdout
+## 3. Bilateral German-Polish ${abbr("ICT")} trade, capital tilt & cyclicality holdout
 
 ```js
 const bopLong = bopMirror.flatMap((row) => [
@@ -161,8 +175,9 @@ const holdoutR = cliHoldout.find((r) => r.category === "holdout_2025plus")?.metr
 
 <div class="grid grid-cols-2">
   <div class="card">
-    <h2>Is Germany nearshoring ICT to Poland? (bop_c6_q)</h2>
-    <h3>Poland's share of German ICT services imports (%). Both buyer and seller estimates must rise to confirm nearshoring.</h3>
+    <h2>Is Germany nearshoring ${abbr("ICT")} to Poland? (${refLink("bop_c6_q")})</h2>
+    <h3>Poland's share of German ${abbr("ICT")} services imports (%). Both buyer and seller estimates must rise to confirm nearshoring.</h3>
+    <p class="reading"><strong>How to read.</strong> International trade figures often disagree slightly between exporter and importer, so we plot both side by side. If German companies are shifting IT work to Poland, both the amber (Polish-reported) and blue (German-reported) lines should climb together.</p>
     ${legend([{name: "Polish-reported share", color: "var(--canary)"}, {name: "German-reported share", color: "var(--blue)"}])}
     <div class="chart">${resize((width) => bopMirror.length ? Plot.plot({
       width,
@@ -180,8 +195,9 @@ const holdoutR = cliHoldout.find((r) => r.category === "holdout_2025plus")?.metr
     }) : emptyState())}</div>
   </div>
   <div class="card">
-    <h2>Capital replacing recruitment? (namq_10_an6 × jvs_q_r21)</h2>
-    <h3>Last 4 quarters per country. Bottom-right quadrant = rising IP investment tilt with falling relative IT vacancies.</h3>
+    <h2>Capital replacing recruitment? (${refLink("namq_10_an6")} × ${refLink("jvs_q_r21")})</h2>
+    <h3>Last 4 quarters per country. Bottom-right quadrant = rising ${abbr("IP")} investment tilt with falling relative ${abbr("IT")} vacancies.</h3>
+    <p class="reading"><strong>How to read.</strong> Moving right means companies are putting a bigger share of their capital spending into software, data, and ${abbr("IP")} rather than buildings or equipment. Moving down means IT job openings are falling relative to the rest of the economy. The <strong>bottom-right</strong> quadrant is the classic "tech spending replacing hiring" zone.</p>
     <div class="chart">${resize((width) => {
       if (!capRecruit.length) return emptyState();
       const latestCap = [...d3.rollup(capRecruit, (g) => d3.greatest(g, (r) => r.date), (r) => r.entity_code).values()];
@@ -206,8 +222,9 @@ const holdoutR = cliHoldout.find((r) => r.category === "holdout_2025plus")?.metr
 </div>
 
 <div class="card">
-  <h2>Countercyclical software holdout check (DE CLI vs. future PL J62/industry)</h2>
-  <h3>Training 2021-2024: r = ${formatNumber(trainR, 2)}. Holdout 2025+: r = ${formatNumber(holdoutR, 2)} (${Math.abs(holdoutR ?? 0) < 0.2 ? "NO PREDICTIVE EDGE out of sample" : "active"}).</h3>
+  <h2>Countercyclical software holdout check (${abbr("DE")} ${abbr("CLI")} vs. future ${abbr("PL")} ${abbr("J62")}/industry)</h2>
+  <h3>Training 2021-2024: ${abbr("r", "r")} = ${formatNumber(trainR, 2)}. Holdout 2025+: ${abbr("r", "r")} = ${formatNumber(holdoutR, 2)} (${Math.abs(holdoutR ?? 0) < 0.2 ? "NO PREDICTIVE EDGE out of sample" : "active"}).</h3>
+  <p class="reading"><strong>How to read.</strong> Tests a popular claim: when Germany's economic outlook (${abbr("CLI")}) weakens, do German firms outsource more software work to Poland so Polish programming beats Polish factories 3 months later? If the rule worked, dots would slope downward consistently. An out-of-sample correlation (${abbr("r", "r")}) near 0 in 2025+ means the old pattern does not reliably forecast new quarters.</p>
   ${legend([{name: "Training (2021-2024)", color: "var(--blue)"}, {name: "Holdout (2025+)", color: "var(--canary)"}])}
   <div class="chart">${resize((width) => cliHoldout.length ? Plot.plot({
     width,
@@ -233,3 +250,5 @@ ${dataTable(prodDecomp, {
   format: {metric_a: (v) => formatChange(v, ""), metric_b: (v) => formatChange(v, ""), metric_c: (v) => formatChange(v, ""), metric_d: (v) => formatChange(v, "")},
   height: 240
 })}
+
+${referencesSection(["sts_sepr_m", "sts_setu_m", "sts_sepp_q", "lfsq_egan22d", "bop_c6_q", "namq_10_an6", "jvs_q_r21", "BDL", "CLI", "J62", "log_pts"])}
