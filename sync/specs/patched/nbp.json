@@ -1,0 +1,85 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "National Bank of Poland (NBP) Web API",
+    "version": "1.0"
+  },
+  "servers": [
+    {
+      "url": "https://api.nbp.pl/api"
+    }
+  ],
+  "paths": {
+    "/exchangerates/tables/{table}/{startDate}/{endDate}/": {
+      "get": {
+        "operationId": "getExchangeRateTables",
+        "parameters": [
+          {"name": "table", "in": "path", "required": true, "schema": {"type": "string"}},
+          {"name": "startDate", "in": "path", "required": true, "schema": {"type": "string"}},
+          {"name": "endDate", "in": "path", "required": true, "schema": {"type": "string"}},
+          {"name": "format", "in": "query", "schema": {"type": "string"}}
+        ],
+        "responses": {
+          "200": {
+            "description": "Exchange rate tables",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "table": {"type": "string"},
+                      "no": {"type": "string"},
+                      "effectiveDate": {"type": "string"},
+                      "rates": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "currency": {"type": "string"},
+                            "code": {"type": "string"},
+                            "mid": {"type": "number", "format": "double"}
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/cenyzlota/{startDate}/{endDate}/": {
+      "get": {
+        "operationId": "getGoldPrices",
+        "parameters": [
+          {"name": "startDate", "in": "path", "required": true, "schema": {"type": "string"}},
+          {"name": "endDate", "in": "path", "required": true, "schema": {"type": "string"}},
+          {"name": "format", "in": "query", "schema": {"type": "string"}}
+        ],
+        "responses": {
+          "200": {
+            "description": "Daily gold prices in PLN per gram",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "data": {"type": "string"},
+                      "cena": {"type": "number", "format": "double"}
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

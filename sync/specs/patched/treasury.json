@@ -1,0 +1,133 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "US Treasury Fiscal Data API",
+    "version": "2.0"
+  },
+  "servers": [
+    {
+      "url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service"
+    }
+  ],
+  "paths": {
+    "/v2/accounting/od/avg_interest_rates": {
+      "get": {
+        "operationId": "getAvgInterestRates",
+        "x-trino": {
+          "resultsPath": "data"
+        },
+        "parameters": [
+          {"name": "filter", "in": "query", "schema": {"type": "string"}},
+          {"name": "page[size]", "in": "query", "schema": {"type": "integer"}},
+          {"name": "page[number]", "in": "query", "schema": {"type": "integer"}}
+        ],
+        "responses": {
+          "200": {
+            "description": "Average interest rates on US Treasury securities",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "record_date": {"type": "string"},
+                          "security_type_desc": {"type": "string"},
+                          "security_desc": {"type": "string"},
+                          "avg_interest_rate_amt": {"type": "string"}
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v2/accounting/od/debt_to_penny": {
+      "get": {
+        "operationId": "getDebtToPenny",
+        "x-trino": {
+          "resultsPath": "data"
+        },
+        "parameters": [
+          {"name": "filter", "in": "query", "schema": {"type": "string"}},
+          {"name": "page[size]", "in": "query", "schema": {"type": "integer"}},
+          {"name": "page[number]", "in": "query", "schema": {"type": "integer"}}
+        ],
+        "responses": {
+          "200": {
+            "description": "Daily US public debt outstanding",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "record_date": {"type": "string"},
+                          "debt_held_public_amt": {"type": "string"},
+                          "intragov_hold_amt": {"type": "string"},
+                          "tot_pub_debt_out_amt": {"type": "string"}
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/accounting/mts/mts_table_1": {
+      "get": {
+        "operationId": "getMtsTable1",
+        "x-trino": {
+          "resultsPath": "data"
+        },
+        "parameters": [
+          {"name": "filter", "in": "query", "schema": {"type": "string"}},
+          {"name": "page[size]", "in": "query", "schema": {"type": "integer"}},
+          {"name": "page[number]", "in": "query", "schema": {"type": "integer"}}
+        ],
+        "responses": {
+          "200": {
+            "description": "Monthly Treasury Statement summary",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "record_date": {"type": "string"},
+                          "classification_desc": {"type": "string"},
+                          "record_type_cd": {"type": "string"},
+                          "current_month_gross_rcpt_amt": {"type": "string", "nullable": true},
+                          "current_month_gross_outly_amt": {"type": "string", "nullable": true},
+                          "current_month_dfct_sur_amt": {"type": "string", "nullable": true}
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

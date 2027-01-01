@@ -34,7 +34,7 @@ ${glossaryTables()}
 ## Architecture
 
 <ol class="flow">
-  <li><strong>1. Query</strong>Trino 484 with the <a href="https://github.com/nineinchnick/trino-openapi">trino-openapi</a> 2.5 connector queries all five sources directly in SQL: GUS DBW, BDL, and TranStat, Eurostat JSON-stat, and OECD SDMX-JSON. There are no Python scripts and no CSV staging.</li>
+  <li><strong>1. Query</strong>Trino 484 with the <a href="https://github.com/nineinchnick/trino-openapi">trino-openapi</a> 2.5 connector queries all 13 public sources directly in SQL: GUS DBW, BDL, and TranStat, Eurostat JSON-stat, OECD and ECB SDMX-JSON, NBP, PSE, US BLS, UK ONS, World Bank Data360, US Treasury Fiscal Data, and dane.gov.pl. There are no Python scripts and no CSV staging.</li>
   <li><strong>2. Store</strong>Merges write observations to Iceberg tables with a file metastore. The files sync to S3, so no AWS Glue catalog is needed.</li>
   <li><strong>3. Detect</strong>SQL queries compute growth rates, z-scores, seasonal factors, and crossovers.</li>
   <li><strong>4. Publish</strong>The results are exported as JSON. Observable Framework builds this static site for GitHub Pages, and the browser never calls a statistics API.</li>
@@ -143,4 +143,12 @@ The connector paces requests at 0.4 requests per second while each scheduled run
 - [Eurostat NACE Rev. 2.1](https://ec.europa.eu/eurostat/web/nace), official EU industry classification manual and correspondence tables
 - [ILO ISCO-08](https://ilostat.ilo.org/methods/classifications/isco/), international occupation classification (groups OC1-OC9)
 - [OECD Data Explorer](https://data-explorer.oecd.org/) and [OECD Composite Leading Indicators (CLI) methodology](https://www.oecd.org/en/topics/policy-issues/leading-indicators-and-tendency-surveys/composite-leading-indicators-cli.html)
+- [ECB Data Portal](https://data.ecb.europa.eu/), SDMX-JSON monetary policy, bank lending, credit stock, FX, and negotiated wages
+- [National Bank of Poland (NBP) Web API](https://api.nbp.pl/), official daily Table A FX rates and gold prices
+- [PSE Raporty API](https://raporty.pse.pl/), Polish power-system (KSE) load, generation mix, and RCE market electricity prices
+- [US Bureau of Labor Statistics Public Data API](https://www.bls.gov/developers/), monthly US nonfarm payrolls, JOLTS, wages, and CPI
+- [UK Office for National Statistics API](https://developer.ons.gov.uk/), monthly UK real GDP by sector and CPIH consumer prices
+- [World Bank Data360](https://data360.worldbank.org/), annual cross-country World Development Indicators (WDI)
+- [US Treasury Fiscal Data API](https://fiscaldata.treasury.gov/), federal debt, average Treasury interest rates, and Monthly Treasury Statement
+- [dane.gov.pl Open Data API](https://dane.gov.pl/), recurring Polish ministry tabular datasets (including Ministry of Finance auto imports and tax debtors)
 - Ronald H. Coase (1937), ["The Nature of the Firm"](https://doi.org/10.1111/j.1468-0335.1937.tb00002.x), *Economica* — foundation for the corporate outsourcing vs. in-house payroll analysis
