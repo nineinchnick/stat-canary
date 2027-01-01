@@ -293,7 +293,7 @@ public final class Sync
             }
             checkArgument(!files.isEmpty(), "Step %s has no statements in %s", name, path);
             return Step.parse(name, files.stream()
-                    .map(file -> StepStatement.read(directory.relativize(file), readString(file)))
+                    .flatMap(file -> StepStatement.readAll(directory.relativize(file), readString(file)).stream())
                     .toList());
         }
 
@@ -399,7 +399,7 @@ public final class Sync
      */
     record StepStatement(String name, String sql, List<String> parameters, Optional<LoopMode> loopMode, Optional<Integer> stopAfter)
     {
-        private static final Pattern DIRECTIVE = Pattern.compile("^--\\s*(loop|stop-after|parameters)\\s*:\\s*(.*?)\\s*$", Pattern.MULTILINE);
+        private static final Pattern DIRECTIVE = Pattern.compile("^--\\s*(loop|stop-after|parameters|split)\\s*:\\s*(.*?)\\s*$", Pattern.MULTILINE);
         private static final Pattern PARAMETER_NAME = Pattern.compile("[a-z_][a-z0-9_]*");
 
         StepStatement
@@ -409,6 +409,39 @@ public final class Sync
             parameters = List.copyOf(parameters);
             requireNonNull(loopMode, "loopMode is null");
             requireNonNull(stopAfter, "stopAfter is null");
+        }
+
+        /**
+         * Reads one or more statements from a file. Files with {@code -- split: statements} are split on semicolons.
+         */
+        public static List<StepStatement> readAll(Path file, String text)
+        {
+            Matcher matcher = DIRECTIVE.matcher(leadingComments(text.strip()));
+            boolean splitStatements = false;
+            while (matcher.find()) {
+                if (matcher.group(1).equals("split")) {
+                    checkArgument(matcher.group(2).equalsIgnoreCase("statements"), "%s: invalid split directive: '%s'", file, matcher.group(2));
+                    splitStatements = true;
+                }
+            }
+            if (!splitStatements) {
+                return List.of(read(file, text));
+            }
+            String body = text.lines()
+                    .filter(line -> !line.strip().startsWith("--"))
+                    .reduce("", (acc, line) -> acc + line + "\n");
+            List<StepStatement> result = new ArrayList<>();
+            int index = 0;
+            for (String part : body.split(";")) {
+                String sql = part.strip();
+                if (sql.isEmpty()) {
+                    continue;
+                }
+                index++;
+                result.add(new StepStatement(file + "#" + index, sql, List.of(), Optional.empty(), Optional.empty()));
+            }
+            checkArgument(!result.isEmpty(), "%s: no statements found", file);
+            return List.copyOf(result);
         }
 
         /**
@@ -438,6 +471,7 @@ public final class Sync
                                 .toList();
                         parameters.forEach(parameter -> checkArgument(PARAMETER_NAME.matcher(parameter).matches(), "%s: invalid parameter name: '%s'", file, parameter));
                     }
+                    case "split" -> { }
                     default -> throw new IllegalStateException("Unexpected directive: " + matcher.group(1));
                 }
             }
