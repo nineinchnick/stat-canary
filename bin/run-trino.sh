@@ -7,8 +7,16 @@
 #   transtat  - Statistics Poland TranStat OpenAPI catalog
 #   eurostat  - Eurostat Statistics JSON-stat 2.0 OpenAPI catalog
 #   oecd      - OECD SDMX-JSON OpenAPI catalog
+#   ecb       - ECB Data Portal SDMX-JSON OpenAPI catalog
+#   nbp       - National Bank of Poland Web API OpenAPI catalog
+#   pse       - PSE Raporty Polish Power Grid OpenAPI catalog
+#   bls       - US Bureau of Labor Statistics Public API v1 catalog
+#   ons       - UK Office for National Statistics Beta API catalog
+#   worldbank - World Bank Data360 OpenAPI catalog
+#   treasury  - US Treasury Fiscal Data OpenAPI catalog
+#   dane      - Poland Open Data Portal (dane.gov.pl) API v1.4 catalog
 #
-# usage: bin/run-trino.sh [dbw] [bdl] [transtat] [eurostat] [oecd]
+# usage: bin/run-trino.sh [dbw] [bdl] [transtat] [eurostat] [oecd] [ecb] [nbp] [pse] [bls] [ons] [worldbank] [treasury] [dane]
 
 set -euo pipefail
 
@@ -39,7 +47,7 @@ function download_plugin() {
     fi
 }
 
-for dir in hive-cache http-cache http-cache/dbw http-cache/bdl http-cache/transtat http-cache/eurostat http-cache/oecd data data/metastore; do
+for dir in hive-cache http-cache http-cache/dbw http-cache/bdl http-cache/transtat http-cache/eurostat http-cache/oecd http-cache/ecb http-cache/nbp http-cache/pse http-cache/bls http-cache/ons http-cache/worldbank http-cache/treasury http-cache/dane data data/metastore; do
     if [ ! -d "$dir" ]; then
         mkdir -p "$dir"
     fi
@@ -65,7 +73,7 @@ args=(
 openapi_mounted=0
 for catalog in "$@"; do
     case "$catalog" in
-        dbw | bdl | transtat | eurostat | oecd)
+        dbw | bdl | transtat | eurostat | oecd | ecb | nbp | pse | bls | ons | worldbank | treasury | dane)
             if [ "$openapi_mounted" -eq 0 ]; then
                 download_plugin trino-openapi "$TRINO_OPENAPI_VERSION"
                 args+=(
@@ -80,7 +88,7 @@ for catalog in "$@"; do
             )
             ;;
         *)
-            echo >&2 "Unknown catalog: $catalog (expected dbw, bdl, transtat, eurostat, or oecd)"
+            echo >&2 "Unknown catalog: $catalog"
             exit 1
             ;;
     esac

@@ -1,0 +1,58 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "World Bank Data360 API",
+    "version": "1.0"
+  },
+  "servers": [
+    {
+      "url": "https://data360api.worldbank.org/data360"
+    }
+  ],
+  "paths": {
+    "/data": {
+      "get": {
+        "operationId": "getData360",
+        "x-trino": {
+          "resultsPath": "value"
+        },
+        "parameters": [
+          {"name": "DATABASE_ID", "in": "query", "schema": {"type": "string"}},
+          {"name": "INDICATOR", "in": "query", "schema": {"type": "string"}},
+          {"name": "REF_AREA", "in": "query", "schema": {"type": "string"}},
+          {"name": "timePeriodFrom", "in": "query", "schema": {"type": "string"}}
+        ],
+        "responses": {
+          "200": {
+            "description": "World Bank Data360 observations",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "count": {"type": "integer"},
+                    "value": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "DATABASE_ID": {"type": "string"},
+                          "INDICATOR": {"type": "string"},
+                          "REF_AREA": {"type": "string"},
+                          "TIME_PERIOD": {"type": "string"},
+                          "OBS_VALUE": {"type": "string", "nullable": true},
+                          "UNIT_MEASURE": {"type": "string", "nullable": true},
+                          "FREQ": {"type": "string", "nullable": true}
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

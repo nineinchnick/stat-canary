@@ -37,7 +37,7 @@ country_obs AS (
     SELECT
         c.*,
         CASE
-            WHEN c.indicator_code IN ('cpi_yoy', 'gdp_yoy') THEN c.value
+            WHEN c.indicator_code IN ('cpi_yoy', 'gdp_yoy', 'hicp_yoy', 'negotiated_wages_yoy') THEN c.value
             WHEN p.value IS NULL THEN NULL
             WHEN c.is_rate_or_pct THEN c.value - p.value
             ELSE (c.value - p.value) * 100e0 / nullif(abs(p.value), 0)

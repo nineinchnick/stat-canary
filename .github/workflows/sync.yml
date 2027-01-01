@@ -43,9 +43,9 @@ jobs:
           restore-keys: http-cache-
       - name: Start Trino
         run: |
-          mkdir -p http-cache/dbw http-cache/bdl http-cache/transtat http-cache/eurostat http-cache/oecd data/metastore
+          mkdir -p http-cache/dbw http-cache/bdl http-cache/transtat http-cache/eurostat http-cache/oecd http-cache/ecb http-cache/nbp http-cache/pse http-cache/bls http-cache/ons http-cache/worldbank http-cache/treasury http-cache/dane data/metastore
           sudo chown -R 1000:1000 http-cache data
-          ./bin/run-trino.sh dbw bdl transtat eurostat oecd
+          ./bin/run-trino.sh dbw bdl transtat eurostat oecd ecb nbp pse bls ons worldbank treasury dane
       - name: Run Trino SQL sync
         env:
           SYNC_TRINO_URL: jdbc:trino://localhost:8080

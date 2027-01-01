@@ -1,0 +1,111 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "Poland Open Data Portal (dane.gov.pl) API v1.4",
+    "version": "1.4"
+  },
+  "servers": [
+    {
+      "url": "https://api.dane.gov.pl/1.4"
+    }
+  ],
+  "paths": {
+    "/datasets/{dataset_id}/resources": {
+      "get": {
+        "operationId": "getDatasetResources",
+        "x-trino": {
+          "resultsPath": "data"
+        },
+        "parameters": [
+          {"name": "dataset_id", "in": "path", "required": true, "schema": {"type": "string"}},
+          {"name": "sort", "in": "query", "schema": {"type": "string"}},
+          {"name": "per_page", "in": "query", "schema": {"type": "integer"}}
+        ],
+        "responses": {
+          "200": {
+            "description": "Dataset resources",
+            "content": {
+              "application/vnd.api+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {"type": "string"},
+                          "type": {"type": "string"},
+                          "attributes": {
+                            "type": "object",
+                            "properties": {
+                              "title": {"type": "string"},
+                              "format": {"type": "string", "nullable": true},
+                              "modified": {"type": "string", "nullable": true}
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/resources/{resource_id}/data": {
+      "get": {
+        "operationId": "getResourceData",
+        "x-trino": {
+          "resultsPath": "data"
+        },
+        "parameters": [
+          {"name": "resource_id", "in": "path", "required": true, "schema": {"type": "string"}},
+          {"name": "page", "in": "query", "schema": {"type": "integer"}},
+          {"name": "per_page", "in": "query", "schema": {"type": "integer"}}
+        ],
+        "responses": {
+          "200": {
+            "description": "Tabular resource rows",
+            "content": {
+              "application/vnd.api+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {"type": "string"},
+                          "attributes": {
+                            "type": "object",
+                            "properties": {
+                              "col1": {"type": "object", "properties": {"val": {"type": "string", "nullable": true}, "repr": {"type": "string", "nullable": true}}},
+                              "col2": {"type": "object", "properties": {"val": {"type": "string", "nullable": true}, "repr": {"type": "string", "nullable": true}}},
+                              "col3": {"type": "object", "properties": {"val": {"type": "string", "nullable": true}, "repr": {"type": "string", "nullable": true}}},
+                              "col4": {"type": "object", "properties": {"val": {"type": "string", "nullable": true}, "repr": {"type": "string", "nullable": true}}},
+                              "col5": {"type": "object", "properties": {"val": {"type": "string", "nullable": true}, "repr": {"type": "string", "nullable": true}}},
+                              "col6": {"type": "object", "properties": {"val": {"type": "string", "nullable": true}, "repr": {"type": "string", "nullable": true}}},
+                              "col7": {"type": "object", "properties": {"val": {"type": "string", "nullable": true}, "repr": {"type": "string", "nullable": true}}},
+                              "col8": {"type": "object", "properties": {"val": {"type": "string", "nullable": true}, "repr": {"type": "string", "nullable": true}}},
+                              "col9": {"type": "object", "properties": {"val": {"type": "string", "nullable": true}, "repr": {"type": "string", "nullable": true}}},
+                              "col10": {"type": "object", "properties": {"val": {"type": "string", "nullable": true}, "repr": {"type": "string", "nullable": true}}},
+                              "col11": {"type": "object", "properties": {"val": {"type": "string", "nullable": true}, "repr": {"type": "string", "nullable": true}}}
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

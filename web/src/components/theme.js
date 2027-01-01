@@ -13,7 +13,9 @@ const countries = new Map([
   ["CZE", {name: "Czechia", color: "var(--context)"}],
   ["SWE", {name: "Sweden", color: "var(--context)"}],
   ["DNK", {name: "Denmark", color: "var(--context)"}],
-  ["NLD", {name: "Netherlands", color: "var(--context)"}]
+  ["NLD", {name: "Netherlands", color: "var(--context)"}],
+  ["EA", {name: "Euro Area", color: "var(--reference)"}],
+  ["CHE", {name: "Switzerland", color: "var(--context)"}]
 ]);
 
 const domains = new Map([
@@ -29,7 +31,8 @@ const domains = new Map([
   ["construction", "Construction"],
   ["energy", "Energy"],
   ["demographics", "Demographics"],
-  ["trade", "Trade"]
+  ["trade", "Trade"],
+  ["finance", "Finance & credit"]
 ]);
 
 const sources = new Map([
@@ -37,7 +40,15 @@ const sources = new Map([
   ["bdl", "GUS BDL"],
   ["transtat", "GUS TranStat"],
   ["eurostat", "Eurostat"],
-  ["oecd", "OECD"]
+  ["oecd", "OECD"],
+  ["ecb", "ECB"],
+  ["nbp", "NBP"],
+  ["pse", "PSE"],
+  ["bls", "US BLS"],
+  ["ons", "UK ONS"],
+  ["worldbank", "World Bank"],
+  ["treasury", "US Treasury"],
+  ["dane", "dane.gov.pl"]
 ]);
 
 export const sectorGroups = new Map([

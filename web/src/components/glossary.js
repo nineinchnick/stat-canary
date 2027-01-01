@@ -490,9 +490,83 @@ export const glossaryEntries = [
     label: "OECD",
     category: "Data sources & agencies",
     short: "Organisation for Economic Co-operation and Development: 38-country economic organization.",
-    plain: "Publishes comparable global macro series (GDP, inflation, unemployment, and Composite Leading Indicators) for major economies.",
+    plain: "Publishes comparable global macro series (GDP, inflation, unemployment, business/consumer confidence, and Composite Leading Indicators) for major economies.",
     url: oecdDataUrl,
     sourceLabel: "OECD Data Explorer"
+  },
+  {
+    key: "ECB",
+    label: "ECB",
+    category: "Data sources & agencies",
+    short: "European Central Bank Data Portal (SDMX-JSON): policy rates, bank lending, credit volumes, FX, and Euro Area negotiated wages.",
+    plain: "Publishes harmonized European monetary, credit, interest-rate, exchange-rate, and negotiated-wage statistics.",
+    url: "https://data.ecb.europa.eu/",
+    sourceLabel: "ECB Data Portal"
+  },
+  {
+    key: "NBP",
+    label: "NBP",
+    category: "Data sources & agencies",
+    short: "National Bank of Poland (Narodowy Bank Polski): official daily PLN exchange rates (Table A) and gold prices.",
+    plain: "Poland's central bank publishes daily official middle exchange rates across all Table A currencies plus daily gold prices in PLN per gram.",
+    url: "https://api.nbp.pl/",
+    sourceLabel: "NBP Web API"
+  },
+  {
+    key: "PSE",
+    label: "PSE",
+    category: "Data sources & agencies",
+    short: "Polskie Sieci Elektroenergetyczne: Polish power-grid operator publishing 15-minute electricity demand, fuel mix, and RCE market prices.",
+    plain: "Provides high-frequency Polish power-system load, wind/solar/thermal generation, cross-border flows, and wholesale electricity prices (RCE).",
+    url: "https://raporty.pse.pl/",
+    sourceLabel: "PSE Raporty"
+  },
+  {
+    key: "BLS",
+    label: "US BLS",
+    aliases: ["US BLS", "BLS"],
+    category: "Data sources & agencies",
+    short: "US Bureau of Labor Statistics: monthly US nonfarm payrolls, JOLTS openings/hires/quits/layoffs, wages, and CPI.",
+    plain: "Publishes monthly US labor-market and inflation benchmarks across major sectors including manufacturing, construction, healthcare, hospitality, and computer systems design.",
+    url: "https://www.bls.gov/developers/",
+    sourceLabel: "US BLS Public API"
+  },
+  {
+    key: "ONS",
+    label: "UK ONS",
+    aliases: ["UK ONS", "ONS"],
+    category: "Data sources & agencies",
+    short: "UK Office for National Statistics: monthly UK real GDP by broad sector and CPIH consumer inflation.",
+    plain: "Publishes monthly UK GDP across total economy, production, manufacturing, construction, and services alongside CPIH price indices.",
+    url: "https://developer.ons.gov.uk/",
+    sourceLabel: "UK ONS API"
+  },
+  {
+    key: "World Bank",
+    label: "World Bank",
+    category: "Data sources & agencies",
+    short: "World Bank Data360 (WDI): annual cross-country structural macro, trade, R&D, and labor-participation benchmarks.",
+    plain: "Provides harmonized annual World Development Indicators across major global economies.",
+    url: "https://data360.worldbank.org/",
+    sourceLabel: "World Bank Data360"
+  },
+  {
+    key: "US Treasury",
+    label: "US Treasury",
+    category: "Data sources & agencies",
+    short: "US Treasury Fiscal Data API: federal public debt, average Treasury interest rates, and Monthly Treasury Statement receipts/outlays/deficit.",
+    plain: "Publishes official US sovereign borrowing, debt-servicing interest rates, and monthly federal budget flows.",
+    url: "https://fiscaldata.treasury.gov/",
+    sourceLabel: "US Treasury Fiscal Data"
+  },
+  {
+    key: "dane.gov.pl",
+    label: "dane.gov.pl",
+    category: "Data sources & agencies",
+    short: "Poland's Open Data Portal API: recurring Polish ministry tabular datasets (including Ministry of Finance auto imports and tax debtors).",
+    plain: "Central Polish government open-data portal exposing machine-readable ministry tables via JSON:API.",
+    url: "https://dane.gov.pl/",
+    sourceLabel: "dane.gov.pl"
   },
   {
     key: "LFS",
@@ -730,6 +804,60 @@ export const glossaryEntries = [
     short: "Eurostat monthly nights spent at tourist accommodations (foreign vs. domestic guests).",
     plain: "Measures overnight stays in hotels and similar lodging, separated into international and domestic travelers.",
     url: eurostatUrl("tour_occ_nim"),
+    sourceLabel: "Eurostat Databrowser"
+  },
+  {
+    key: "ei_bssi_m_r2",
+    label: "ei_bssi_m_r2",
+    category: "Eurostat datasets",
+    short: "Eurostat monthly Economic Sentiment Indicator (ESI) and industry, services, retail, construction, and consumer confidence.",
+    plain: "Forward-looking monthly business and consumer surveys published before hard output and hiring statistics.",
+    url: eurostatUrl("ei_bssi_m_r2"),
+    sourceLabel: "Eurostat Databrowser"
+  },
+  {
+    key: "sts_trtu_m",
+    label: "sts_trtu_m",
+    category: "Eurostat datasets",
+    short: "Eurostat monthly Retail Trade Volume Index (G47, calendar and seasonally adjusted).",
+    plain: "Tracks real inflation-adjusted household retail spending volume across European economies.",
+    url: eurostatUrl("sts_trtu_m"),
+    sourceLabel: "Eurostat Databrowser"
+  },
+  {
+    key: "sts_copr_m",
+    label: "sts_copr_m",
+    category: "Eurostat datasets",
+    short: "Eurostat monthly Construction Production Index (Section F, calendar and seasonally adjusted).",
+    plain: "Measures real monthly construction activity across buildings and civil engineering.",
+    url: eurostatUrl("sts_copr_m"),
+    sourceLabel: "Eurostat Databrowser"
+  },
+  {
+    key: "sts_inppd_m",
+    label: "sts_inppd_m",
+    category: "Eurostat datasets",
+    short: "Eurostat monthly Domestic Industrial Producer Price Index (PPI, B-E36).",
+    plain: "Measures factory-gate prices charged by domestic industrial producers, an upstream inflation indicator.",
+    url: eurostatUrl("sts_inppd_m"),
+    sourceLabel: "Eurostat Databrowser"
+  },
+  {
+    key: "prc_hpi_q",
+    label: "prc_hpi_q",
+    category: "Eurostat datasets",
+    short: "Eurostat quarterly House Price Index (residential dwellings, 2015 = 100).",
+    plain: "Tracks transaction prices of all new and existing residential dwellings bought by households.",
+    url: eurostatUrl("prc_hpi_q"),
+    sourceLabel: "Eurostat Databrowser"
+  },
+  {
+    key: "prc_hicp_manr",
+    label: "prc_hicp_manr",
+    category: "Eurostat datasets",
+    short: "Eurostat monthly Harmonised Index of Consumer Prices (HICP) annual inflation rate.",
+    plain: "Comparable EU consumer inflation broken down into headline, core (ex energy and food), energy, and services.",
+    url: eurostatUrl("prc_hicp_manr"),
     sourceLabel: "Eurostat Databrowser"
   }
 ];

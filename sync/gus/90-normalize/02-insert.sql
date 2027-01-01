@@ -421,4 +421,309 @@ WHERE d.id_pozycja_1 = 33617
   AND (
       (d.id_zmienna IN (1713, 1714) AND d.id_przekroj = 2729 AND d.id_sposob_prezentacji_miara = 243 AND p3.symbol = '0')
       OR (d.id_zmienna = 1715 AND d.id_przekroj = 2402 AND d.id_sposob_prezentacji_miara = 273)
-  );
+  )
+
+UNION ALL
+
+-- 10. GUS DBW national monthly CPI (305/16), Industrial PPI (314/16), and Dwellings Completed (381/16)
+SELECT
+    'dbw:' || CASE d.id_zmienna
+        WHEN 305 THEN 'cpi_index_gus'
+        WHEN 314 THEN 'ppi_index_gus'
+        WHEN 381 THEN 'dwellings_completed'
+    END || ':POL:TOTAL' AS series_id,
+    'dbw' AS source_api,
+    'POL' AS country_code,
+    'Poland' AS country_name,
+    CASE d.id_zmienna
+        WHEN 381 THEN 'construction'
+        ELSE 'prices'
+    END AS domain,
+    CASE d.id_zmienna
+        WHEN 305 THEN 'cpi_index_gus'
+        WHEN 314 THEN 'ppi_index_gus'
+        WHEN 381 THEN 'dwellings_completed'
+    END AS indicator_code,
+    CASE d.id_zmienna
+        WHEN 305 THEN 'Consumer Price Index (DBW, XII 2018=100)'
+        WHEN 314 THEN 'Industrial Producer Price Index (DBW, 2021=100)'
+        WHEN 381 THEN 'Dwellings Completed (DBW, monthly)'
+    END AS indicator_name,
+    'NONE' AS classification_version,
+    'TOTAL' AS sector_code,
+    CASE d.id_zmienna WHEN 381 THEN 'physical_industrial' ELSE 'total' END AS sector_group,
+    CASE d.id_zmienna WHEN 381 THEN 'Residential Construction' ELSE 'Total Economy' END AS sector_name,
+    'POL' AS region_code,
+    'country' AS region_level,
+    'Poland' AS region_name,
+    'M' AS frequency,
+    CAST(date_parse(CAST(d.id_daty AS varchar) || '-' || lpad(CAST(d.id_okres - 246 AS varchar), 2, '0') || '-01', '%Y-%m-%d') AS date) AS period_date,
+    d.wartosc AS value,
+    CASE d.id_zmienna
+        WHEN 305 THEN 'index'
+        WHEN 314 THEN 'index_2021_100'
+        WHEN 381 THEN 'count'
+    END AS unit,
+    false AS is_rate_or_pct,
+    CASE WHEN d.id_zmienna = 381 THEN true ELSE false END AS higher_is_better,
+    CAST(NULL AS varchar) AS obs_status,
+    CAST(current_timestamp AS timestamp(6)) AS ingested_at
+FROM lakehouse.canary.raw_dbw_data d
+WHERE d.id_przekroj = 16
+  AND d.id_pozycja_1 = 33617
+  AND d.id_okres BETWEEN 247 AND 258
+  AND d.wartosc IS NOT NULL
+  AND (
+      (d.id_zmienna = 305 AND d.id_sposob_prezentacji_miara = 249)
+      OR (d.id_zmienna = 314 AND d.id_sposob_prezentacji_miara = 372)
+      OR (d.id_zmienna = 381 AND d.id_sposob_prezentacji_miara = 94)
+  )
+
+UNION ALL
+
+-- 11. GUS BDL monthly registered unemployment rate by Polish voivodeship
+SELECT
+    'bdl:reg_unemp_rate:' || region_code AS series_id,
+    'bdl' AS source_api,
+    'POL' AS country_code,
+    'Poland' AS country_name,
+    'labor_market' AS domain,
+    'reg_unemp_rate' AS indicator_code,
+    'Registered Unemployment Rate by Voivodeship (BDL)' AS indicator_name,
+    'NONE' AS classification_version,
+    'TOTAL' AS sector_code,
+    'total' AS sector_group,
+    'Total Economy' AS sector_name,
+    region_code,
+    'voivodeship' AS region_level,
+    region_name,
+    'M' AS frequency,
+    period_date,
+    value,
+    'pct' AS unit,
+    true AS is_rate_or_pct,
+    false AS higher_is_better,
+    CAST(NULL AS varchar) AS obs_status,
+    CAST(current_timestamp AS timestamp(6)) AS ingested_at
+FROM lakehouse.canary.raw_bdl_unemployment
+WHERE value IS NOT NULL
+
+UNION ALL
+
+-- 12a. GUS TranStat monthly ships in Polish seaports (total across ports)
+SELECT
+    'transtat:port_ships:POL:H' AS series_id,
+    'transtat' AS source_api,
+    'POL' AS country_code,
+    'Poland' AS country_name,
+    'transport' AS domain,
+    'port_ships' AS indicator_code,
+    'Ships in Polish Seaports Total (TranStat)' AS indicator_name,
+    'NONE' AS classification_version,
+    'H' AS sector_code,
+    'physical_industrial' AS sector_group,
+    'Maritime Ports (Total)' AS sector_name,
+    'POL' AS region_code,
+    'country' AS region_level,
+    'Poland' AS region_name,
+    'M' AS frequency,
+    period_date,
+    CAST(sum(coalesce(cargo, 0) + coalesce(passenger, 0) + coalesce(tanker, 0) + coalesce(other, 0)) AS double) AS value,
+    'ships' AS unit,
+    false AS is_rate_or_pct,
+    true AS higher_is_better,
+    CAST(NULL AS varchar) AS obs_status,
+    CAST(current_timestamp AS timestamp(6)) AS ingested_at
+FROM lakehouse.canary.raw_transtat_port_ships
+GROUP BY period_date
+
+UNION ALL
+
+-- 12b. GUS TranStat monthly maritime port CO2 emissions (tonnes, total across ports)
+SELECT
+    'transtat:port_co2_t:POL:H' AS series_id,
+    'transtat' AS source_api,
+    'POL' AS country_code,
+    'Poland' AS country_name,
+    'transport' AS domain,
+    'port_co2_t' AS indicator_code,
+    'Maritime Seaport CO2 Emissions (TranStat, tonnes)' AS indicator_name,
+    'NONE' AS classification_version,
+    'H' AS sector_code,
+    'physical_industrial' AS sector_group,
+    'Maritime Ports (Total)' AS sector_name,
+    'POL' AS region_code,
+    'country' AS region_level,
+    'Poland' AS region_name,
+    'M' AS frequency,
+    period_date,
+    sum(coalesce(cargo_kg, 0e0) + coalesce(passenger_kg, 0e0) + coalesce(tanker_kg, 0e0) + coalesce(other_kg, 0e0)) / 1000e0 AS value,
+    'tonnes' AS unit,
+    false AS is_rate_or_pct,
+    false AS higher_is_better,
+    CAST(NULL AS varchar) AS obs_status,
+    CAST(current_timestamp AS timestamp(6)) AS ingested_at
+FROM lakehouse.canary.raw_transtat_port_co2
+GROUP BY period_date
+
+UNION ALL
+
+-- 12c. GUS TranStat monthly e-TOLL heavy truck (>12t) highway transactions
+SELECT
+    'transtat:etoll_tx_over_12t:POL:H' AS series_id,
+    'transtat' AS source_api,
+    'POL' AS country_code,
+    'Poland' AS country_name,
+    'transport' AS domain,
+    'etoll_tx_over_12t' AS indicator_code,
+    'e-TOLL Heavy Truck >12t Transactions (TranStat)' AS indicator_name,
+    'NONE' AS classification_version,
+    'H' AS sector_code,
+    'physical_industrial' AS sector_group,
+    'Road Freight (>12t)' AS sector_name,
+    'POL' AS region_code,
+    'country' AS region_level,
+    'Poland' AS region_name,
+    'M' AS frequency,
+    period_date,
+    CAST(trucks_over_12t AS double) AS value,
+    'tx' AS unit,
+    false AS is_rate_or_pct,
+    true AS higher_is_better,
+    CAST(NULL AS varchar) AS obs_status,
+    CAST(current_timestamp AS timestamp(6)) AS ingested_at
+FROM lakehouse.canary.raw_transtat_vehicle_tx
+WHERE trucks_over_12t IS NOT NULL
+
+UNION ALL
+
+-- 13. NBP Table A monthly average FX rates (all published Table A currencies, PLN per unit)
+SELECT
+    'nbp:fx_pln:' || currency_code AS series_id,
+    'nbp' AS source_api,
+    'POL' AS country_code,
+    'Poland' AS country_name,
+    'finance' AS domain,
+    'nbp_fx_pln' AS indicator_code,
+    'NBP Exchange Rate in PLN (Monthly Avg)' AS indicator_name,
+    'NONE' AS classification_version,
+    currency_code AS sector_code,
+    'total' AS sector_group,
+    currency_code || '/PLN' AS sector_name,
+    'POL' AS region_code,
+    'country' AS region_level,
+    'Poland' AS region_name,
+    'M' AS frequency,
+    CAST(date_trunc('month', effective_date) AS date) AS period_date,
+    avg(mid_rate) AS value,
+    'PLN' AS unit,
+    false AS is_rate_or_pct,
+    false AS higher_is_better,
+    CAST(NULL AS varchar) AS obs_status,
+    CAST(current_timestamp AS timestamp(6)) AS ingested_at
+FROM lakehouse.canary.raw_nbp_fx
+WHERE mid_rate IS NOT NULL
+GROUP BY currency_code, CAST(date_trunc('month', effective_date) AS date)
+
+UNION ALL
+
+-- 14. NBP monthly average gold price (PLN per gram)
+SELECT
+    'nbp:gold_pln_g:POL:TOTAL' AS series_id,
+    'nbp' AS source_api,
+    'POL' AS country_code,
+    'Poland' AS country_name,
+    'finance' AS domain,
+    'nbp_gold_pln' AS indicator_code,
+    'NBP Gold Price (PLN/g, Monthly Avg)' AS indicator_name,
+    'NONE' AS classification_version,
+    'TOTAL' AS sector_code,
+    'total' AS sector_group,
+    'Gold (NBP)' AS sector_name,
+    'POL' AS region_code,
+    'country' AS region_level,
+    'Poland' AS region_name,
+    'M' AS frequency,
+    CAST(date_trunc('month', price_date) AS date) AS period_date,
+    avg(price_pln_g) AS value,
+    'PLN/g' AS unit,
+    false AS is_rate_or_pct,
+    false AS higher_is_better,
+    CAST(NULL AS varchar) AS obs_status,
+    CAST(current_timestamp AS timestamp(6)) AS ingested_at
+FROM lakehouse.canary.raw_nbp_gold
+WHERE price_pln_g IS NOT NULL
+GROUP BY CAST(date_trunc('month', price_date) AS date)
+
+UNION ALL
+
+-- 15. PSE Polish Power System (KSE) monthly average demand, renewables (wind+PV), and thermal load (MW)
+SELECT
+    'pse:' || m.indicator_code || ':POL:' || m.sector_code AS series_id,
+    'pse' AS source_api,
+    'POL' AS country_code,
+    'Poland' AS country_name,
+    'energy' AS domain,
+    m.indicator_code,
+    m.indicator_name,
+    'NONE' AS classification_version,
+    m.sector_code,
+    'physical_industrial' AS sector_group,
+    m.sector_name,
+    'POL' AS region_code,
+    'country' AS region_level,
+    'Poland' AS region_name,
+    'M' AS frequency,
+    g.period_date,
+    m.val AS value,
+    'MW' AS unit,
+    false AS is_rate_or_pct,
+    true AS higher_is_better,
+    CAST(NULL AS varchar) AS obs_status,
+    CAST(current_timestamp AS timestamp(6)) AS ingested_at
+FROM (
+    SELECT
+        CAST(date_trunc('month', business_date) AS date) AS period_date,
+        avg(demand_mw) AS demand_mw,
+        avg(coalesce(pv_mw, 0e0) + coalesce(wind_mw, 0e0)) AS renewables_mw,
+        avg(thermal_mw) AS thermal_mw
+    FROM lakehouse.canary.raw_pse_grid
+    WHERE demand_mw IS NOT NULL
+    GROUP BY CAST(date_trunc('month', business_date) AS date)
+) g
+CROSS JOIN UNNEST(ARRAY[
+    ROW('pse_grid_demand_mw', 'Polish Grid Demand Avg (PSE KSE, MW)', 'DEMAND', 'Total Grid Load', g.demand_mw),
+    ROW('pse_renewables_mw', 'Polish Wind + Solar Generation Avg (PSE KSE, MW)', 'RENEWABLES', 'Wind + PV', g.renewables_mw),
+    ROW('pse_thermal_mw', 'Polish Dispatchable Thermal Avg (PSE KSE, MW)', 'THERMAL', 'Thermal Generation', g.thermal_mw)
+]) AS m(indicator_code, indicator_name, sector_code, sector_name, val)
+WHERE m.val IS NOT NULL
+
+UNION ALL
+
+-- 16. PSE monthly average Market Electricity Price (RCE, PLN/MWh)
+SELECT
+    'pse:rce_price_pln:POL:TOTAL' AS series_id,
+    'pse' AS source_api,
+    'POL' AS country_code,
+    'Poland' AS country_name,
+    'energy' AS domain,
+    'pse_rce_price_pln' AS indicator_code,
+    'Polish Market Electricity Price RCE (PSE, PLN/MWh)' AS indicator_name,
+    'NONE' AS classification_version,
+    'TOTAL' AS sector_code,
+    'physical_industrial' AS sector_group,
+    'Wholesale Power (RCE)' AS sector_name,
+    'POL' AS region_code,
+    'country' AS region_level,
+    'Poland' AS region_name,
+    'M' AS frequency,
+    CAST(date_trunc('month', business_date) AS date) AS period_date,
+    avg(avg_rce_pln) AS value,
+    'PLN/MWh' AS unit,
+    false AS is_rate_or_pct,
+    false AS higher_is_better,
+    CAST(NULL AS varchar) AS obs_status,
+    CAST(current_timestamp AS timestamp(6)) AS ingested_at
+FROM lakehouse.canary.raw_pse_prices
+WHERE avg_rce_pln IS NOT NULL
+GROUP BY CAST(date_trunc('month', business_date) AS date);

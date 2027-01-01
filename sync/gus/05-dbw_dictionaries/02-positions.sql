@@ -2,7 +2,7 @@
 MERGE INTO lakehouse.canary.raw_dbw_positions t
 USING (
     WITH wanted(id_przekroj) AS (
-        VALUES (12), (143), (710), (807), (1210), (1942), (2197), (2402), (2729)
+        VALUES (12), (16), (143), (710), (807), (1210), (1942), (2197), (2402), (2729)
     ),
     missing AS (
         SELECT w.id_przekroj

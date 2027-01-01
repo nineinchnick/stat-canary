@@ -67,7 +67,7 @@ for (const [name, {rows, allowEmpty = false, render}] of charts) {
     assert.ok(count(chart, "svg") || chart.localName === "svg", `${name} at ${width}px did not render`);
     assert.ok(xAxes <= 1, `${name} at ${width}px has ${xAxes} x-axes`);
     assert.ok(yAxes <= 1, `${name} at ${width}px has ${yAxes} y-axes`);
-    assert.doesNotMatch(chart.textContent, /(eurostat|oecd|dbw|bdl|transtat):|undefined|NaN/, `${name} at ${width}px shows a raw value`);
+    assert.doesNotMatch(chart.textContent, /(eurostat|oecd|dbw|bdl|transtat|ecb|nbp|pse|bls|ons|worldbank|treasury|dane):|undefined|NaN/, `${name} at ${width}px shows a raw value`);
     if (name.startsWith("zScoreChart")) assertUniqueLabels(chart, name, width);
     console.log(`ok  ${name} at ${width}px: ${xAxes} x-axis, ${yAxes} y-axis`);
   }

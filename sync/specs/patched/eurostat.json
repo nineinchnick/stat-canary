@@ -44,7 +44,10 @@
           {"name": "stk_flow", "in": "query", "style": "form", "explode": true, "schema": {"type": "array", "items": {"type": "string"}}},
           {"name": "sector10", "in": "query", "schema": {"type": "string"}},
           {"name": "sectpart", "in": "query", "schema": {"type": "string"}},
-          {"name": "bop_item", "in": "query", "schema": {"type": "string"}}
+          {"name": "bop_item", "in": "query", "schema": {"type": "string"}},
+          {"name": "indic", "in": "query", "style": "form", "explode": true, "schema": {"type": "array", "items": {"type": "string"}}},
+          {"name": "purchase", "in": "query", "schema": {"type": "string"}},
+          {"name": "coicop", "in": "query", "style": "form", "explode": true, "schema": {"type": "array", "items": {"type": "string"}}}
         ],
         "responses": {
           "200": {

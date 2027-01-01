@@ -1,0 +1,96 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "PSE Raporty API v2",
+    "version": "2.0"
+  },
+  "servers": [
+    {
+      "url": "https://api.raporty.pse.pl/api"
+    }
+  ],
+  "paths": {
+    "/his-wlk-cal": {
+      "get": {
+        "operationId": "getKseGrid",
+        "x-trino": {
+          "resultsPath": "value"
+        },
+        "parameters": [
+          {"name": "$filter", "in": "query", "schema": {"type": "string"}},
+          {"name": "$first", "in": "query", "schema": {"type": "integer"}}
+        ],
+        "responses": {
+          "200": {
+            "description": "Polish Power System (KSE) demand and generation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "value": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "business_date": {"type": "string"},
+                          "dtime": {"type": "string"},
+                          "period": {"type": "string"},
+                          "demand": {"type": "number", "format": "double", "nullable": true},
+                          "jg": {"type": "number", "format": "double", "nullable": true},
+                          "pv": {"type": "number", "format": "double", "nullable": true},
+                          "wi": {"type": "number", "format": "double", "nullable": true},
+                          "jnwrb": {"type": "number", "format": "double", "nullable": true},
+                          "swm_p": {"type": "number", "format": "double", "nullable": true},
+                          "swm_np": {"type": "number", "format": "double", "nullable": true}
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/rce-pln": {
+      "get": {
+        "operationId": "getRcePrices",
+        "x-trino": {
+          "resultsPath": "value"
+        },
+        "parameters": [
+          {"name": "$filter", "in": "query", "schema": {"type": "string"}},
+          {"name": "$first", "in": "query", "schema": {"type": "integer"}}
+        ],
+        "responses": {
+          "200": {
+            "description": "Market Electricity Price (RCE) in PLN/MWh",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "value": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "business_date": {"type": "string"},
+                          "dtime": {"type": "string"},
+                          "period": {"type": "string"},
+                          "rce_pln": {"type": "number", "format": "double", "nullable": true}
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

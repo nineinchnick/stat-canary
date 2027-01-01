@@ -37,9 +37,10 @@ USING (
 
     UNION ALL
 
-    -- Priority 5 / 8: Industrial production (814/807), Registered unemployment (875/143), Job offers (508/143)
+    -- Priority 5 / 8: Industrial production (814/807), Registered unemployment (875/143), Job offers (508/143),
+    -- National CPI index (305/16), Industrial PPI (314/16), and Dwellings completed (381/16)
     SELECT v.id_zmienna, v.id_przekroj, y, p, CASE WHEN y >= year(current_date) - 1 THEN 5 ELSE 8 END
-    FROM (VALUES (814, 807), (875, 143), (508, 143)) AS v(id_zmienna, id_przekroj)
+    FROM (VALUES (814, 807), (875, 143), (508, 143), (305, 16), (314, 16), (381, 16)) AS v(id_zmienna, id_przekroj)
     CROSS JOIN UNNEST(sequence(2022, year(current_date))) AS ty(y)
     CROSS JOIN UNNEST(sequence(247, 258)) AS tp(p)
 
