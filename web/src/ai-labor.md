@@ -5,6 +5,7 @@ title: AI & Labor Shift
 ```js
 import {rankedBars, trendChart} from "./components/charts.js";
 import {changeUnit, formatChange, formatNumber, formatPeriod, formatValue, isNumber, unitName, withDates} from "./components/format.js";
+import {abbr, plainGuide, refLink, referencesSection} from "./components/glossary.js";
 import {aiLaborTakeaways} from "./components/insights.js";
 import {sectorLabel} from "./components/labels.js";
 import {aiTypes, isInformationTechnology, isManufacturing, isTotalEntity, isTotalSector, latestYear} from "./components/selectors.js";
@@ -20,15 +21,22 @@ const labor = FileAttachment("data/labor_sectors.json").json().then(withDates);
 
 # Who uses AI, and does hiring change there first?
 
-<p class="standfirst">Enterprise AI depth, individual GenAI uptake, B2B contractor headcount, division-62 wage skew, and European IT vacancies side by side.</p>
+<p class="standfirst">Enterprise AI adoption depth, individual ${abbr("GenAI")} uptake, ${abbr("B2B")} contractor headcount, ${abbr("div_62", "division-62")} programming wage skew, and European ${abbr("IT")} job vacancies side by side.</p>
 
 ${provenance(meta)}
 
 <div>${takeaways("Key takeaways", aiLaborTakeaways({adoption, labor}))}</div>
 
-<h2 id="ai-depth">AI adoption depth &amp; individual GenAI use</h2>
+${plainGuide("In plain English: why these five views belong together", [
+  {lead: "Shallow vs. deep AI use:", text: "Buying one chatbot license counts as 'Any AI'. Tracking firms using 3+ AI technologies (isoc_e_aits) separates real production deployment from casual trials."},
+  {lead: "Why LFS vs. GUS payroll matters in Poland:", text: "Poland's monthly enterprise payroll survey only counts employees at companies with 10+ staff, missing tens of thousands of solo B2B software contractors. The household Labour Force Survey (LFS) counts everyone, including B2B contractors."},
+  {lead: "Mean vs. median wages:", text: "If AI slows junior hiring while senior engineers keep getting raises, the average (mean) wage pulls further above the middle worker's paycheck (median)."},
+  {lead: "Vacancy rate:", text: "The share of all jobs (filled + open) that are currently unfilled and actively advertised. A falling IT vacancy rate alongside flat overall vacancies would signal cooling tech hiring."}
+])}
 
-Headline "any AI" surveys bundle a single chatbot license with multi-system production deployment. Eurostat `isoc_e_aits` separates firms using 1, 2+, and 3+ AI technologies under NACE Rev. 2.1, while `isoc_ai_iaiu` tracks individual generative AI adoption (including at work).
+<h2 id="ai-depth">AI adoption depth &amp; individual ${abbr("GenAI")} use</h2>
+
+Headline "any AI" surveys bundle a single chatbot license with multi-system production deployment. Eurostat ${refLink("isoc_e_aits")} separates firms using 1, 2+, and 3+ AI technologies under ${refLink("NACE", "NACE Rev. 2.1")}, while ${refLink("isoc_ai_iaiu")} tracks individual generative AI adoption (including at work).
 
 ```js
 const depthRows = adoption.filter((row) => row.scope === "eu_ai_depth");
@@ -64,7 +72,8 @@ const adoptionColumns = {
 <div class="grid grid-cols-2">
   <div class="card">
     <h2>${depthTier}, ${depthYear}</h2>
-    <h3>Share of enterprises (10+ staff) in Europe. Source: Eurostat isoc_e_aits.</h3>
+    <h3>Share of enterprises (10+ staff) in Europe. Source: Eurostat ${refLink("isoc_e_aits")}.</h3>
+    <p class="reading"><strong>How to read.</strong> Longer bars mean a higher share of companies using that tier of AI tools. Compare Poland (amber) against the dashed ${abbr("EU27")} benchmark line.</p>
     <div class="chart">${resize((width) => rankedBars(depthSlice, {
       width,
       y: "entity_name",
@@ -77,7 +86,8 @@ const adoptionColumns = {
   </div>
   <div class="card">
     <h2>${genaiKind}, ${genaiYear}</h2>
-    <h3>Share of individuals aged 16-74. Source: Eurostat isoc_ai_iaiu.</h3>
+    <h3>Share of individuals aged 16-74. Source: Eurostat ${refLink("isoc_ai_iaiu")}.</h3>
+    <p class="reading"><strong>How to read.</strong> Toggle above between all personal/school/work use and workplace-only use to see where individuals try AI on their own versus on the job.</p>
     <div class="chart">${resize((width) => rankedBars(genaiSlice, {
       width,
       y: "entity_name",
@@ -90,9 +100,9 @@ const adoptionColumns = {
   </div>
 </div>
 
-<h2 id="contractor-shift">Poland's contractor shift &amp; IT firm formation</h2>
+<h2 id="contractor-shift">Poland's contractor shift &amp; ${abbr("IT")} firm formation</h2>
 
-GUS enterprise payroll covers firms with 10+ employees and misses Poland's large B2B software contractor base. Pairing Eurostat's Labour Force Survey (`lfsq_egan22d`, division J62) with GUS enterprise payroll (`J`) and quarterly IT business registrations (`sts_rb_q`) exposes both sides.
+${abbr("GUS")} enterprise payroll covers firms with 10+ employees and misses Poland's large ${abbr("B2B")} software contractor base. Pairing Eurostat's Labour Force Survey (${refLink("lfsq_egan22d")}, division ${abbr("J62")}) with ${abbr("GUS")} enterprise payroll (${abbr("sec_j", "section J")}) and quarterly IT business registrations (${refLink("sts_rb_q")}) exposes both sides.
 
 ```js
 const contractorCompare = [
@@ -109,8 +119,9 @@ const birthColors = new Map([["POL", "var(--canary)"], ["EU27", "var(--reference
 
 <div class="grid grid-cols-2">
   <div class="card">
-    <h2>Poland IT headcount: LFS J62 vs GUS payroll</h2>
-    <h3>Thousands of workers. LFS covers self-employed and B2B contractors; payroll covers 10+ employee firms only.</h3>
+    <h2>Poland ${abbr("IT")} headcount: ${abbr("LFS")} ${abbr("J62")} vs ${abbr("GUS")} payroll</h2>
+    <h3>Thousands of workers. ${abbr("LFS")} covers self-employed and ${abbr("B2B")} contractors; payroll covers 10+ employee firms only.</h3>
+    <p class="reading"><strong>How to read.</strong> If the amber ${abbr("LFS")} line rises while the blue payroll line stays flat, IT work is shifting toward solo ${abbr("B2B")} contracts or small studios rather than vanishing.</p>
     ${resize((width) => trendChart(contractorCompare, {
       width,
       height: 320,
@@ -124,8 +135,9 @@ const birthColors = new Map([["POL", "var(--canary)"], ["EU27", "var(--reference
     }))}
   </div>
   <div class="card">
-    <h2>New IT firm registrations (section J)</h2>
-    <h3>Seasonally adjusted index, 2021 = 100. Source: Eurostat sts_rb_q.</h3>
+    <h2>New ${abbr("IT")} firm registrations (${abbr("sec_j", "section J")})</h2>
+    <h3>Seasonally adjusted index, 2021 = 100. Source: Eurostat ${refLink("sts_rb_q")}.</h3>
+    <p class="reading"><strong>How to read.</strong> Above 100 means more new IT companies (including solo B2B businesses) are registering each quarter than in 2021; below 100 means fewer.</p>
     ${resize((width) => trendChart(firmBirths, {
       width,
       height: 320,
@@ -141,9 +153,9 @@ const birthColors = new Map([["POL", "var(--canary)"], ["EU27", "var(--reference
   </div>
 </div>
 
-<h2 id="div62-pay-skew">Programming pay skew: mean vs median wages (PKD 2025)</h2>
+<h2 id="div62-pay-skew">Programming pay skew: mean vs median wages (${abbr("PKD", "PKD 2025")})</h2>
 
-If AI reduces junior payroll hiring while rewarding senior staff, mean wages pull further above the median. GUS DBW publishes monthly national-economy mean (`1713`) and median (`1714`) wages by NACE Rev. 2.1 division across all firms.
+If AI reduces junior payroll hiring while rewarding senior staff, average (**mean**) wages pull further above the middle worker's paycheck (**median**). ${refLink("DBW", "GUS DBW")} publishes monthly national-economy mean (`1713`) and median (`1714`) wages by ${abbr("NACE", "NACE Rev. 2.1")} division across all firms.
 
 ```js
 const divMeans = labor.filter((row) => row.source_api === "dbw" && row.indicator_code === "nat_mean_wage" && isNumber(row.value));
@@ -171,7 +183,8 @@ const totalSkew = divSkewRows.find((row) => row.sector_code === "TOTAL");
 <div class="grid grid-cols-2">
   <div class="card">
     <h2>Mean-above-median pay skew${latestDivDate ? `, ${formatPeriod(latestDivDate)}` : ""}</h2>
-    <h3>Percent by which mean gross wage exceeds median gross wage (NACE Rev. 2.1 divisions).</h3>
+    <h3>Percent by which mean gross wage exceeds median gross wage (${abbr("NACE", "NACE Rev. 2.1")} divisions).</h3>
+    <p class="reading"><strong>How to read.</strong> A larger bar means pay is more top-heavy (senior earners or bonuses pull the average further above the middle paycheck). Compare Computer Programming (amber) against the whole-economy dashed benchmark.</p>
     <div class="chart">${resize((width) => rankedBars(divSkewRows, {
       width,
       y: "sector_name",
@@ -183,7 +196,7 @@ const totalSkew = divSkewRows.find((row) => row.sector_code === "TOTAL");
   </div>
   <div class="card">
     <h2>Division wage levels${latestDivDate ? `, ${formatPeriod(latestDivDate)}` : ""}</h2>
-    <h3>Monthly gross wages across all firms in Poland (GUS DBW 1713 &amp; 1714).</h3>
+    <h3>Monthly gross wages across all firms in Poland (${refLink("DBW", "GUS DBW")} 1713 &amp; 1714, in ${abbr("PLN")}).</h3>
     ${dataTable(divSkewRows, {
       columns: ["sector_name", "mean_pln", "median_pln", "ratio"],
       header: {sector_name: "Division", mean_pln: "Mean (PLN)", median_pln: "Median (PLN)", ratio: "Mean / Median"},
@@ -231,7 +244,7 @@ const europeFocus = new Map([["POL", "var(--canary)"], [compared, "var(--blue)"]
 <div class="grid grid-cols-2">
   <div class="card">
     <h2>Poland by sector${sectorRows.length ? `, ${sectorYear}` : ""}</h2>
-    <h3>Share of enterprises using AI, percent. Sections follow NACE Rev. 2.1. Source: GUS DBW.</h3>
+    <h3>Share of enterprises using AI, percent. Sections follow ${abbr("NACE", "NACE Rev. 2.1")}. Source: ${refLink("DBW", "GUS DBW")}.</h3>
     <div class="chart">${resize((width) => rankedBars(sectorRows, {
       width,
       y: "entity_name",
@@ -244,8 +257,8 @@ const europeFocus = new Map([["POL", "var(--canary)"], [compared, "var(--blue)"]
     ${chartData(sectorRows, {...adoptionColumns, filename: "stat-canary-ai-poland-sectors"})}
   </div>
   <div class="card">
-    <h2>EU trajectory (NACE Rev. 2)</h2>
-    <h3>Share of enterprises using AI, percent. Source: Eurostat isoc_eb_ai (2021-2025).</h3>
+    <h2>EU trajectory (${abbr("NACE", "NACE Rev. 2")})</h2>
+    <h3>Share of enterprises using AI, percent. Source: Eurostat ${refLink("isoc_eb_ai")} (2021-2025).</h3>
     ${resize((width) => trendChart(europe, {
       width,
       height: 420,
@@ -348,7 +361,7 @@ const vacancyDomain = [0, d3.max(vacancyRates, (row) => row.value) ?? 1];
 const selectedRates = vacancyRates.filter((row) => vacancySelection.includes(row.country_code));
 ```
 
-Quarterly job vacancy rate from Eurostat `jvs_q_r21` (NACE Rev. 2.1): vacancies as a percent of all posts, filled and vacant. All panels share one scale, so heights compare across countries.
+Quarterly job vacancy rate from Eurostat ${refLink("jvs_q_r21")} (${abbr("NACE", "NACE Rev. 2.1")}): unfilled job openings as a percent of all posts (filled plus open). All panels share one vertical scale, so heights compare directly across countries.
 
 ${legend([...comparisonSectors.values()])}
 
@@ -375,3 +388,5 @@ ${chartData(selectedRates, {
   format: {period_date: (value, i, rows) => formatPeriod(rows[i].date, "Q"), value: (value) => formatValue(value, "pct"), yoy_pct: (value) => formatChange(value, "pp")},
   filename: "stat-canary-vacancy-rates"
 })}
+
+${referencesSection(["isoc_e_aits", "isoc_ai_iaiu", "isoc_eb_ai", "lfsq_egan22d", "sts_rb_q", "jvs_q_r21", "DBW", "NACE", "PKD", "B2B", "mean_median"])}

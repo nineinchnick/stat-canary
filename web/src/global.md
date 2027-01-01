@@ -5,6 +5,7 @@ title: Major Economies
 ```js
 import {gapChart, trendChart} from "./components/charts.js";
 import {formatChange, formatNumber, formatPeriod, formatValue, isNumber, withDates} from "./components/format.js";
+import {abbr, annotateText, plainGuide, referencesSection} from "./components/glossary.js";
 import {globalTakeaways} from "./components/insights.js";
 import {cyclePhase, latestPerCountry, unemploymentGaps} from "./components/selectors.js";
 import {countryCodes, countryColor, countryName, sourceName} from "./components/theme.js";
@@ -18,11 +19,17 @@ const macro = FileAttachment("data/global_macro.json").json().then(withDates);
 
 # Is Poland turning with the major economies, or on its own?
 
-<p class="standfirst">Poland against the United States, Canada, the United Kingdom, Germany, China, Japan, the EU, and the OECD. Leading indicators come first, and slower confirmation follows.</p>
+<p class="standfirst">Poland against the United States, Canada, the United Kingdom, Germany, China, Japan, the ${abbr("EU27", "EU")}, and the ${abbr("OECD")}. Early warning indicators come first, and slower confirmation follows.</p>
 
 ${provenance(meta)}
 
 <div>${takeaways("Key takeaways", globalTakeaways(macro))}</div>
+
+${plainGuide("In plain English: how to read macroeconomic benchmarks", [
+  {lead: "Leading vs. lagging indicators:", text: "The OECD CLI tries to look 6-9 months ahead. Factory output reacts next. GDP and total unemployment are the slowest to confirm a turn."},
+  {lead: "Amplitude adjusted (CLI = 100):", text: "Each country's CLI is scaled around 100 (its own long-term trend) so ups and downs can be compared fairly across countries. Direction (rising vs. falling) matters more than the raw number."},
+  {lead: "Cyclical vs. structural change:", text: "If hiring slows in every country alongside weaker GDP, that is a normal business-cycle slowdown. If hiring slows in one sector while GDP keeps growing, look for a structural shift such as AI or automation."}
+])}
 
 ```js
 const indicators = new Map([
@@ -85,9 +92,9 @@ const exploredIndicator = indicators.get(indicator);
 
 <div class="card">
   <h2>${exploredIndicator.title}</h2>
-  <h3>${exploredIndicator.unit}</h3>
-  <p class="reading"><strong>How to read.</strong> ${exploredIndicator.reading}</p>
-  <p class="reading"><strong>Why it matters.</strong> ${exploredIndicator.why}</p>
+  <h3>${annotateText(exploredIndicator.unit)}</h3>
+  <p class="reading"><strong>How to read.</strong> ${annotateText(exploredIndicator.reading)}</p>
+  <p class="reading"><strong>Why it matters.</strong> ${annotateText(exploredIndicator.why)}</p>
   ${resize((width) => countryTrend(explored, {width, height: 420, reference: exploredIndicator.reference, frequency: explored[0]?.frequency, formatY: (value, row) => formatValue(value, row.unit)}))}
   ${missingNote(missingFrom(explored), exploredIndicator.title)}
   ${chartData(explored, {...macroColumns, filename: `stat-canary-${indicator}`})}
@@ -200,3 +207,5 @@ const percent = (value) => formatValue(value, "pct");
   })}
   <p class="chart-note">Cycle phase: above 100 and rising is expansion, above and falling is downturn, below and falling is slowdown, below and rising is recovery. The direction compares the latest value with three months earlier.</p>
 </div>
+
+${referencesSection(["CLI", "CPI", "GDP", "OECD", "EU27", "G20", "sts_inpr_m", "pp", "YoY"])}

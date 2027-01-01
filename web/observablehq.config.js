@@ -21,7 +21,7 @@ export default {
     {name: "Major Economies", path: "/global"},
     {name: "Inflections & Real Economy", path: "/momentum"},
     {name: "Poland Regional Pulse", path: "/regions"},
-    {name: "Methodology & SQL", path: "/methodology"}
+    {name: "Methodology & Glossary", path: "/methodology"}
   ],
   style: "style.css",
   // The default stylesheet comes from Google Fonts; system fonts avoid sending visitors' IP addresses there.
@@ -33,5 +33,5 @@ export default {
   header: `<a class="brand" href="./">stat-canary</a>
 <span class="brand-tagline">Early trend detection over Statistics Poland (GUS), Eurostat, and OECD public data</span>
 <a class="brand-repository" href="${repository}" target="_blank" rel="noopener">GitHub</a>`,
-  footer: `Data: Statistics Poland (GUS), Eurostat, OECD. Signals are statistical, not forecasts. <a href="${repository}" target="_blank" rel="noopener">Source code and SQL</a>.`
+  footer: `Data: Statistics Poland (GUS), Eurostat, OECD. Signals are statistical, not forecasts. <a href="./methodology#glossary">Glossary</a> · <a href="${repository}" target="_blank" rel="noopener">Source code and SQL</a>.`
 };

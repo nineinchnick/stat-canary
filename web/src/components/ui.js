@@ -2,6 +2,7 @@ import * as Inputs from "npm:@observablehq/inputs";
 import * as d3 from "npm:d3@7";
 import {html} from "npm:htl";
 import {formatNumber, formatPeriodText, isNumber} from "./format.js";
+import {annotateText} from "./glossary.js";
 import {humanize} from "./theme.js";
 
 export function provenance([meta]) {
@@ -12,7 +13,8 @@ export function provenance([meta]) {
     <div class="provenance">
       <span>Data through <strong>${formatPeriodText(meta.latest_period)}</strong></span>
       <span>Exported ${builtAt}</span>
-      <span>${meta.sources}</span>
+      <span>${annotateText(meta.sources)}</span>
+      <span>Hover dotted acronyms for definitions · <a href="./methodology#glossary">Glossary</a></span>
     </div>
     ${isSample ? html`<div class="callout"><p><strong>Sample data.</strong> This build uses synthetic fixtures. Do not cite any number on this page.</p></div>` : null}
   </div>`;
@@ -33,20 +35,20 @@ export function canaryCard(card) {
       <span class=${`badge canary-verdict canary-verdict-${card.tone ?? "neutral"}`}>${card.verdict}</span>
       <span class="period">${card.period_label}</span>
     </div>
-    <h3><a href=${card.page_link}>${card.title}</a></h3>
+    <h3><a href=${card.page_link}>${annotateText(card.title)}</a></h3>
     <div class="canary-metrics">
       <div>
-        <span class="tile-label">${card.primary_label}</span>
-        <strong class="canary-metric-val">${card.primary_value}</strong>
+        <span class="tile-label">${annotateText(card.primary_label)}</span>
+        <strong class="canary-metric-val">${annotateText(card.primary_value)}</strong>
       </div>
       <div>
-        <span class="tile-label">${card.comparison_label}</span>
-        <strong class="canary-metric-val">${card.comparison_value}</strong>
+        <span class="tile-label">${annotateText(card.comparison_label)}</span>
+        <strong class="canary-metric-val">${annotateText(card.comparison_value)}</strong>
       </div>
     </div>
-    <p class="canary-spread">${card.spread_label}</p>
-    <p class="canary-summary">${card.summary}</p>
-    <p class="canary-caveat"><strong>Check:</strong> ${card.counterevidence}</p>
+    <p class="canary-spread">${annotateText(card.spread_label)}</p>
+    <p class="canary-summary">${annotateText(card.summary)}</p>
+    <p class="canary-caveat"><strong>Check:</strong> ${annotateText(card.counterevidence)}</p>
     <a class="canary-link" href=${card.page_link}>Inspect underlying series →</a>
   </article>`;
 }
@@ -66,7 +68,7 @@ export function takeaways(title, items) {
   if (!known.length) return html`<span></span>`;
   return html`<section class="takeaways">
     <h2>${title}</h2>
-    <ul>${known.map(({lead, detail}) => html`<li><strong>${lead}</strong> ${detail}</li>`)}</ul>
+    <ul>${known.map(({lead, detail}) => html`<li><strong>${annotateText(lead)}</strong> ${annotateText(detail)}</li>`)}</ul>
   </section>`;
 }
 
@@ -76,7 +78,7 @@ export function emptyState(title = "No observations match", hint = "Widen the fi
 
 export function legend(items, {area = false} = {}) {
   return html`<div class="legend">${items.map(
-    ({name, color}) => html`<span><i class=${area ? "area" : ""} style=${{background: color}}></i>${name}</span>`
+    ({name, color}) => html`<span><i class=${area ? "area" : ""} style=${{background: color}}></i>${annotateText(name)}</span>`
   )}</div>`;
 }
 

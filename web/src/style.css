@@ -709,6 +709,111 @@ body {
   display: block;
 }
 
+/* Glossary tooltips, plain-English guides, and references */
+
+abbr.term {
+  text-decoration: underline dotted var(--reference);
+  text-underline-offset: 3px;
+  cursor: help;
+}
+
+abbr.term:hover,
+abbr.term:focus-visible {
+  text-decoration-color: var(--canary);
+  color: var(--canary-ink);
+  background: var(--canary-wash);
+  border-radius: 2px;
+  outline: none;
+}
+
+a.ref-link {
+  text-decoration-style: dotted;
+  text-underline-offset: 3px;
+}
+
+.explainer {
+  max-width: 62rem;
+  margin: 0.75rem 0 1.25rem;
+  padding: 0.65rem 1rem;
+  border: 1px solid var(--theme-foreground-faintest);
+  border-left: 3px solid var(--reference);
+  border-radius: 3px;
+  background: var(--theme-background-alt);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.explainer summary {
+  color: var(--theme-foreground);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.explainer-body {
+  display: grid;
+  gap: 0.55rem;
+  margin-top: 0.65rem;
+  padding-top: 0.55rem;
+  border-top: 1px solid var(--theme-foreground-faintest);
+  color: var(--theme-foreground-alt);
+}
+
+.explainer-body p {
+  max-width: 60rem;
+  margin: 0;
+}
+
+.explainer-body strong {
+  color: var(--theme-foreground);
+}
+
+.references {
+  margin-top: 2.5rem;
+  padding: 1rem 1.25rem;
+  border-top: 1px solid var(--theme-foreground-faintest);
+  background: var(--theme-background-alt);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.references h2 {
+  max-width: none;
+  margin: 0 0 0.4rem;
+  font: 700 18px / 1.25 var(--serif);
+}
+
+.references-intro {
+  margin: 0 0 0.65rem;
+  color: var(--theme-foreground-muted);
+}
+
+.references ul {
+  display: grid;
+  gap: 0.35rem;
+  max-width: 62rem;
+  margin: 0;
+  padding-left: 1.15rem;
+}
+
+.references li {
+  max-width: none;
+  margin: 0;
+}
+
+.references .ref-source {
+  color: var(--theme-foreground-muted);
+  font-size: 12.5px;
+}
+
+.glossary-groups {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.glossary-group h3 {
+  margin: 0.5rem 0 0.4rem;
+}
+
 @media (max-width: 640px) {
   #observablehq-header .brand-tagline {
     visibility: hidden;
